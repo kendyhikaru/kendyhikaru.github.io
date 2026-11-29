@@ -1,0 +1,1437 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hướng dẫn đánh giá an toàn thông tin ứng dụng web</title>
+  <meta name="description" content="Phương pháp, quy trình đánh giá ứng dụng web (Graybox), rà soát mã nguồn và hướng dẫn sử dụng công cụ. Cập nhật 11/2026.">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <button class="menu-toggle" type="button" aria-label="Mở mục lục">☰ Mục lục</button>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="index.html">← Trang chủ</a>
+      <input id="toc-filter" type="search" placeholder="Tìm trong mục lục…" aria-label="Tìm trong mục lục">
+      <nav aria-label="Mục lục">
+        <ul class="toc">
+          <li class="l1"><a href="#loi-noi-dau">LỜI NÓI ĐẦU</a></li>
+          <li class="l1"><a href="#phan-1-gioi-thieu">PHẦN 1: GIỚI THIỆU</a></li>
+          <li class="l2"><a href="#i-tai-sao-can-danh-gia-an-toan-thong-tin-ung-dung-web">I. Tại sao cần đánh giá an toàn thông tin ứng dụng web</a></li>
+          <li class="l2"><a href="#ii-phuong-phap-danh-gia-ung-dung-web">II. Phương pháp đánh giá ứng dụng web</a></li>
+          <li class="l2"><a href="#iii-quy-trinh-danh-gia-an-toan-thong-tin-ung-dung-web">III. Quy trình đánh giá an toàn thông tin ứng dụng web</a></li>
+          <li class="l1"><a href="#phan-2-danh-gia-an-toan-thong-tin-ung-dung-web-graybox">PHẦN 2: ĐÁNH GIÁ AN TOÀN THÔNG TIN ỨNG DỤNG WEB GRAYBOX</a></li>
+          <li class="l2"><a href="#i-khai-niem">I. Khái niệm</a></li>
+          <li class="l3"><a href="#1-giao-thuc-http">1. Giao thức HTTP</a></li>
+          <li class="l3"><a href="#2-http-request">2. HTTP Request</a></li>
+          <li class="l3"><a href="#3-http-response">3. HTTP Response</a></li>
+          <li class="l3"><a href="#4-uri-uniform-resource-identifier">4. URI – Uniform Resource Identifier</a></li>
+          <li class="l3"><a href="#5-diem-vao-ung-dung">5. Điểm vào ứng dụng</a></li>
+          <li class="l3"><a href="#6-intercept-proxy">6. Intercept proxy</a></li>
+          <li class="l2"><a href="#ii-phuong-phap-danh-gia-an-toan-thong-tin-ung-dung-web">II. Phương pháp đánh giá an toàn thông tin ứng dụng web</a></li>
+          <li class="l3"><a href="#1-xay-dung-cau-truc-site-thu-muc">1. Xây dựng cấu trúc site, thư mục</a></li>
+          <li class="l3"><a href="#2-xac-dinh-tat-ca-diem-vao-ung-dung">2. Xác định tất cả điểm vào ứng dụng</a></li>
+          <li class="l3"><a href="#3-xac-dinh-kha-nang-tan-cong">3. Xác định khả năng tấn công</a></li>
+          <li class="l3"><a href="#4-kiem-tra-kha-nang-mac-loi">4. Kiểm tra khả năng mắc lỗi</a></li>
+          <li class="l3"><a href="#5-kiem-tra-bang-cong-cu-tu-dong">5. Kiểm tra bằng công cụ tự động</a></li>
+          <li class="l2"><a href="#iii-huong-dan-kiem-tra-kha-nang-mac-loi">III. Hướng dẫn kiểm tra khả năng mắc lỗi</a></li>
+          <li class="l3"><a href="#1-kiem-tra-loi-nhung-ma-injection">1. Kiểm tra lỗi nhúng mã (Injection)</a></li>
+          <li class="l3"><a href="#2-kiem-tra-loi-cross-site-scripting-xss">2. Kiểm tra lỗi Cross-site scripting (XSS)</a></li>
+          <li class="l3"><a href="#3-kiem-tra-lo-hong-csrf">3. Kiểm tra lỗ hổng CSRF</a></li>
+          <li class="l3"><a href="#4-kiem-tra-cac-thao-tac-voi-file">4. Kiểm tra các thao tác với file</a></li>
+          <li class="l3"><a href="#5-kiem-tra-ma-hoa-du-lieu-nhay-cam">5. Kiểm tra mã hóa dữ liệu nhạy cảm</a></li>
+          <li class="l3"><a href="#6-kiem-tra-phan-quyen-truy-cap-cua-nguoi-dung">6. Kiểm tra phân quyền truy cập của người dùng</a></li>
+          <li class="l3"><a href="#7-kiem-tra-liet-ke-nguoi-dung-user-enumeration">7. Kiểm tra liệt kê người dùng (User enumeration)</a></li>
+          <li class="l3"><a href="#8-kiem-tra-quan-ly-phien-session-management">8. Kiểm tra quản lý phiên (Session management)</a></li>
+          <li class="l3"><a href="#9-kiem-tra-loi-lien-quan-den-chuyen-huong-open-redirect">9. Kiểm tra lỗi liên quan đến chuyển hướng (Open redirect)</a></li>
+          <li class="l3"><a href="#10-kiem-tra-chinh-sach-mat-khau-va-xac-thuc">10. Kiểm tra chính sách mật khẩu và xác thực</a></li>
+          <li class="l3"><a href="#11-kiem-tra-api-rest-graphql">11. Kiểm tra API (REST, GraphQL)</a></li>
+          <li class="l3"><a href="#12-kiem-tra-ssrf-server-side-request-forgery">12. Kiểm tra SSRF (Server-Side Request Forgery)</a></li>
+          <li class="l3"><a href="#13-kiem-tra-cau-hinh-cors-va-header-bao-mat">13. Kiểm tra cấu hình, CORS và header bảo mật</a></li>
+          <li class="l3"><a href="#14-kiem-tra-giai-tuan-tu-hoa-va-xu-ly-du-lieu-dau-vao-co-cau-truc">14. Kiểm tra giải tuần tự hóa và xử lý dữ liệu đầu vào có cấu trúc</a></li>
+          <li class="l3"><a href="#15-kiem-tra-thanh-phan-ben-thu-ba-va-thu-vien-loi-thoi">15. Kiểm tra thành phần bên thứ ba và thư viện lỗi thời</a></li>
+          <li class="l1"><a href="#phan-3-kiem-tra-an-toan-thong-tin-ma-nguon-ung-dung-web">PHẦN 3: KIỂM TRA AN TOÀN THÔNG TIN MÃ NGUỒN ỨNG DỤNG WEB</a></li>
+          <li class="l2"><a href="#i-khai-niem-2">I. Khái niệm</a></li>
+          <li class="l3"><a href="#1-diem-cuoi-ung-dung-sink">1. Điểm cuối ứng dụng (Sink)</a></li>
+          <li class="l3"><a href="#2-trace">2. Trace</a></li>
+          <li class="l2"><a href="#ii-phuong-phap-danh-gia-an-toan-thong-tin-ma-nguon">II. Phương pháp đánh giá an toàn thông tin mã nguồn</a></li>
+          <li class="l3"><a href="#1-tim-kiem-diem-vao-ung-dung">1. Tìm kiếm điểm vào ứng dụng</a></li>
+          <li class="l3"><a href="#2-trace-tu-diem-vao-ung-dung">2. Trace từ điểm vào ứng dụng</a></li>
+          <li class="l3"><a href="#3-phan-tich-diem-cuoi-du-doan-kha-nang-mac-loi">3. Phân tích điểm cuối, dự đoán khả năng mắc lỗi</a></li>
+          <li class="l3"><a href="#4-kiem-tra-kha-nang-mac-loi-2">4. Kiểm tra khả năng mắc lỗi</a></li>
+          <li class="l2"><a href="#iii-huong-dan-du-doan-kha-nang-mac-loi-theo-ngon-ngu">III. Hướng dẫn dự đoán khả năng mắc lỗi theo ngôn ngữ</a></li>
+          <li class="l3"><a href="#1-ngon-ngu-java">1. Ngôn ngữ Java</a></li>
+          <li class="l3"><a href="#2-ngon-ngu-asp-net">2. Ngôn ngữ ASP.NET</a></li>
+          <li class="l3"><a href="#3-ngon-ngu-php">3. Ngôn ngữ PHP</a></li>
+          <li class="l1"><a href="#phan-4-huong-dan-su-dung-cong-cu">Phần 4: Hướng dẫn sử dụng công cụ</a></li>
+          <li class="l2"><a href="#i-burp-suite">I. Burp Suite</a></li>
+          <li class="l3"><a href="#1-gioi-thieu">1. Giới thiệu</a></li>
+          <li class="l3"><a href="#2-muc-dich-su-dung">2. Mục đích sử dụng</a></li>
+          <li class="l3"><a href="#3-cai-dat">3. Cài đặt</a></li>
+          <li class="l3"><a href="#4-huong-dan-su-dung">4. Hướng dẫn sử dụng</a></li>
+          <li class="l2"><a href="#ii-owasp-zap-thay-the-acunetix">II. OWASP ZAP (thay thế Acunetix)</a></li>
+          <li class="l3"><a href="#1-gioi-thieu-2">1. Giới thiệu</a></li>
+          <li class="l3"><a href="#2-muc-dich-su-dung-2">2. Mục đích sử dụng</a></li>
+          <li class="l3"><a href="#3-huong-dan-su-dung">3. Hướng dẫn sử dụng</a></li>
+          <li class="l2"><a href="#iii-semgrep-va-sonarqube-thay-the-appcode-scan">III. Semgrep và SonarQube (thay thế Appcode Scan)</a></li>
+          <li class="l3"><a href="#1-semgrep">1. Semgrep</a></li>
+          <li class="l3"><a href="#2-sonarqube-community-build">2. SonarQube Community Build</a></li>
+          <li class="l2"><a href="#iv-owasp-dependency-check-va-trivy-kiem-tra-thanh-phan-ben-thu-ba">IV. OWASP Dependency-Check và Trivy (kiểm tra thành phần bên thứ ba)</a></li>
+          <li class="l3"><a href="#1-owasp-dependency-check">1. OWASP Dependency-Check</a></li>
+          <li class="l3"><a href="#2-trivy">2. Trivy</a></li>
+          <li class="l2"><a href="#v-kiem-tra-ssl-tls-va-https-testssl-sh">V. Kiểm tra SSL/TLS và HTTPS (testssl.sh)</a></li>
+          <li class="l3"><a href="#1-noi-dung-kiem-tra">1. Nội dung kiểm tra</a></li>
+          <li class="l3"><a href="#2-cach-thuc-kiem-tra">2. Cách thức kiểm tra</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <main class="content">
+      <div class="doc">
+        <header class="hero">
+          <p class="eyebrow">Tài liệu kỹ thuật</p>
+          <h1>Hướng dẫn đánh giá an toàn thông tin ứng dụng web</h1>
+          <p class="subtitle">Phương pháp, quy trình đánh giá ứng dụng web (Graybox), rà soát mã nguồn và hướng dẫn sử dụng công cụ. Cập nhật 11/2026.</p>
+        </header>
+        <article>
+<h2 id="loi-noi-dau">LỜI NÓI ĐẦU</h2>
+<p>Ứng dụng web và API hiện là thành phần cốt lõi của hầu hết hoạt động kinh doanh, dịch vụ công và quản trị nội bộ. Môi trường web được dùng rộng rãi vì tiện lợi, dễ truy cập và không đòi hỏi cài đặt phía người dùng, nhưng cũng vì vậy mà bề mặt tấn công luôn lớn.</p>
+<p>Lỗ hổng bảo mật có thể xuất phát từ lỗi lập trình, cấu hình sai khi triển khai, thư viện bên thứ ba lỗi thời, hoặc quy trình vận hành thiếu kiểm soát. Các lỗi này có thể bị khai thác để đánh cắp dữ liệu, chiếm quyền điều khiển ứng dụng và máy chủ, gây gián đoạn và thiệt hại lớn cho tổ chức.</p>
+<p>Vì vậy cần chủ động tìm lỗ hổng trước khi kẻ tấn công tìm thấy. Tài liệu trình bày phương pháp và quy trình đánh giá ứng dụng web, áp dụng cho ứng dụng sắp triển khai, đang triển khai và đang vận hành.</p>
+<p>Nội dung tài liệu gồm:</p>
+<ul>
+<li><strong>Phần 1:</strong> Giới thiệu.</li>
+<li><strong>Phần 2:</strong> Đánh giá an toàn thông tin ứng dụng web theo phương pháp Graybox.</li>
+<li><strong>Phần 3:</strong> Rà soát an toàn thông tin mã nguồn ứng dụng web.</li>
+<li><strong>Phần 4:</strong> Hướng dẫn sử dụng công cụ.</li>
+</ul>
+<h2 id="phan-1-gioi-thieu">PHẦN 1: GIỚI THIỆU</h2>
+<h3 id="i-tai-sao-can-danh-gia-an-toan-thong-tin-ung-dung-web">I. Tại sao cần đánh giá an toàn thông tin ứng dụng web</h3>
+<ul>
+<li>Website và ứng dụng web ngày càng đa dạng: cổng thông tin, hệ thống thương mại điện tử, cổng API cho ứng dụng di động và đối tác. Đây là điểm tiếp xúc trực tiếp giữa tổ chức và Internet.</li>
+<li>Nhiều ứng dụng vẫn tồn tại lỗ hổng đã được biết đến từ lâu (ví dụ: SQL injection, XSS, phân quyền sai), cho thấy các lỗi cơ bản vẫn là nguyên nhân phổ biến nhất.</li>
+</ul>
+<p>Mục tiêu của đánh giá:</p>
+<ul>
+<li>Phát hiện lỗ hổng bảo mật trong ứng dụng và API có nguy cơ bị khai thác.</li>
+<li>Xác minh mức độ khai thác thực tế của lỗ hổng bằng kiểm thử có kiểm soát.</li>
+<li>Lập báo cáo lỗ hổng kèm mức độ rủi ro và khuyến nghị khắc phục cụ thể.</li>
+</ul>
+<h3 id="ii-phuong-phap-danh-gia-ung-dung-web">II. Phương pháp đánh giá ứng dụng web</h3>
+<p>Có ba phương pháp chính, khác nhau ở lượng thông tin người kiểm thử được cung cấp:</p>
+<ul>
+<li><strong>Black box:</strong> Người kiểm thử không có thông tin nội bộ, chỉ biết địa chỉ ứng dụng. Đóng vai trò như kẻ tấn công từ bên ngoài. Ưu điểm là mô phỏng sát thực tế; nhược điểm là độ bao phủ thấp hơn vì không biết cấu trúc bên trong.</li>
+<li><strong>Gray box:</strong> Người kiểm thử có thông tin một phần, thường là một tài khoản người dùng (có thể nhiều vai trò), tài liệu API, sơ đồ kiến trúc hoặc danh sách endpoint. Đây là phương pháp chính của tài liệu này vì cân bằng giữa độ bao phủ và chi phí.</li>
+<li><strong>White box:</strong> Người kiểm thử có toàn quyền truy cập mã nguồn, cấu hình và tài liệu thiết kế. Phù hợp để tìm lỗi logic sâu và lỗi trong mã; đòi hỏi kỹ năng lập trình và thời gian lớn.</li>
+</ul>
+<p>Với White box có hai hướng tiếp cận:</p>
+<ul>
+<li><strong>Thủ công:</strong> Đọc mã nguồn trực tiếp, tập trung vào các luồng nhận dữ liệu đầu vào và các hàm nhạy cảm (truy vấn cơ sở dữ liệu, thực thi lệnh, xử lý file, tuần tự hóa).</li>
+<li><strong>Có hỗ trợ công cụ:</strong> Dùng công cụ SAST để tìm mẫu lỗi, sau đó kiểm tra thủ công kết quả để loại bỏ cảnh báo giả.</li>
+</ul>
+<p>Lưu ý khi chọn phương pháp:</p>
+<ul>
+<li>Gray box và White box đạt độ bao phủ cao hơn Black box nhưng cần thông tin đầu vào và thời gian nhiều hơn.</li>
+<li>Không phải ứng dụng nào cũng có mã nguồn sẵn sàng cho người kiểm thử; khi đó Gray box là lựa chọn thực tế.</li>
+<li>Với API và ứng dụng một trang (SPA), cần bổ sung kiểm thử trực tiếp trên API, không chỉ qua giao diện.</li>
+</ul>
+<h3 id="iii-quy-trinh-danh-gia-an-toan-thong-tin-ung-dung-web">III. Quy trình đánh giá an toàn thông tin ứng dụng web</h3>
+<p>Quy trình gồm năm giai đoạn:</p>
+<ol>
+<li><strong>Giai đoạn 1 – Phân tích thông tin, lập kế hoạch:</strong> xác định phạm vi, thời gian, tài khoản kiểm thử, quy tắc (không gây gián đoạn dịch vụ, không dùng dữ liệu thật trái phép), đầu mối liên hệ và cửa sổ kiểm thử.</li>
+<li><strong>Giai đoạn 2 – Thực hiện đánh giá:</strong> gồm các bước:<ul>
+<li>Đánh giá an toàn thông tin mạng và kiến trúc ứng dụng.</li>
+<li>Đánh giá máy chủ và cấu hình máy chủ web (phiên bản, header, TLS).</li>
+<li>Đánh giá ứng dụng web theo phương pháp Gray box (Phần 2); rà soát mã nguồn nếu có yêu cầu (Phần 3).</li>
+<li>Đánh giá API (nếu có) và các thành phần phụ thuộc bên thứ ba.</li>
+</ul>
+</li>
+<li><strong>Giai đoạn 3 – Lập báo cáo:</strong> mô tả lỗ hổng, bằng chứng tái hiện, mức độ nghiêm trọng (ví dụ theo CVSS), và phương án khắc phục.</li>
+<li><strong>Giai đoạn 4 – Bàn giao báo cáo:</strong> trình bày kết quả với đơn vị chủ quản, thống nhất lịch khắc phục và hoàn thiện biên bản.</li>
+<li><strong>Giai đoạn 5 – Kiểm tra kết quả khắc phục:</strong> kiểm thử lại các lỗ hổng đã được báo cáo để xác nhận đã được xử lý.</li>
+</ol>
+<p>Nguyên tắc chung: chỉ kiểm thử trên hệ thống đã được cấp phép bằng văn bản; ghi nhật ký mọi thao tác; tránh kiểm thử làm thay đổi hoặc xóa dữ liệu thật.</p>
+<p>Tài liệu tập trung vào các biện pháp kỹ thuật ở giai đoạn 2, theo phương pháp Gray box và rà soát mã nguồn.</p>
+<h2 id="phan-2-danh-gia-an-toan-thong-tin-ung-dung-web-graybox">PHẦN 2: ĐÁNH GIÁ AN TOÀN THÔNG TIN ỨNG DỤNG WEB GRAYBOX</h2>
+<h3 id="i-khai-niem">I. Khái niệm</h3>
+<h4 id="1-giao-thuc-http">1. Giao thức HTTP</h4>
+<ul>
+<li>HTTP (Hypertext Transfer Protocol) là giao thức thuộc lớp ứng dụng trong mô hình OSI, hoạt động mặc định trên cổng 80 (HTTP) và 443 (HTTPS, HTTP qua TLS).</li>
+<li>HTTP hoạt động theo mô hình request/response: client gửi request gồm phương thức, URI, header và body; server trả về response gồm mã trạng thái, header và body.</li>
+<li>Phiên bản đang dùng phổ biến: <strong>HTTP/1.1</strong> (văn bản), <strong>HTTP/2</strong> (nhị phân, ghép kênh nhiều luồng trên một kết nối) và <strong>HTTP/3</strong> (chạy trên QUIC/UDP). Khi kiểm thử, cần lưu ý công cụ có thể hiển thị khác nhau giữa các phiên bản; một số lỗi phân tích request (request smuggling) chỉ xuất hiện khi proxy và backend xử lý phiên bản khác nhau.</li>
+</ul>
+<figure class="shot"><a class="zoom" href="assets/img/image001.jpg" target="_blank" rel="noopener"><img src="assets/img/image001.jpg" alt="Hình minh họa" loading="lazy"></a></figure>
+<p class="caption">Hình 1: Giao thức HTTP</p>
+<h4 id="2-http-request">2. HTTP Request</h4>
+<figure class="shot"><a class="zoom" href="assets/img/image002.jpg" target="_blank" rel="noopener"><img src="assets/img/image002.jpg" alt="Hình minh họa" loading="lazy"></a></figure>
+<p class="caption">Hình 2: Cấu trúc HTTP Request</p>
+<ul>
+<li>Một HTTP request bắt đầu bằng <strong>Request-Line</strong>, theo sau là các header và phần body (nếu có).</li>
+<li>Ví dụ thông điệp văn bản (HTTP/1.1):</li>
+</ul>
+<div class="codeblock"><button type="button" class="copy">Sao chép</button><pre><code class="language-http">GET /login HTTP/1.1
+Host: www.example.com
+User-Agent: Mozilla/5.0
+Cookie: PHPSESSID=3l9hrft7npk8t5q36qv8gch3i3
+Accept: text/html
+</code></pre></div>
+<ul>
+<li>Request-Line gồm ba phần: <strong>Method</strong> (GET, POST, PUT, DELETE, ...), <strong>URI</strong> và <strong>phiên bản HTTP</strong>.</li>
+<li>Với HTTP/2 và HTTP/3, các trường này được mã hóa nhị phân dưới dạng pseudo-header (<code>:method</code>, <code>:path</code>, <code>:authority</code>) nhưng ý nghĩa tương đương.</li>
+</ul>
+<h4 id="3-http-response">3. HTTP Response</h4>
+<ul>
+<li>Response bắt đầu bằng <strong>Status-Line</strong> (phiên bản HTTP và mã trạng thái), tiếp theo là các header, một dòng trống và phần body.</li>
+</ul>
+<figure class="shot"><a class="zoom" href="assets/img/image005.jpg" target="_blank" rel="noopener"><img src="assets/img/image005.jpg" alt="Hình minh họa" loading="lazy"></a></figure>
+<p class="caption">Hình 3: Cấu trúc HTTP Response</p>
+<ul>
+<li>Ví dụ: <code>HTTP/1.1 200 OK</code> — 200 là mã trạng thái, OK là lý do.</li>
+</ul>
+<figure class="shot"><a class="zoom" href="assets/img/image007.jpg" target="_blank" rel="noopener"><img src="assets/img/image007.jpg" alt="Hình minh họa" loading="lazy"></a></figure>
+<p class="caption">Hình 4: Mã trạng thái trả về của HTTP</p>
+<ul>
+<li>Các mã cần chú ý khi kiểm thử: <code>401</code>/<code>403</code> (xác thực, phân quyền), <code>500</code> (lỗi phía server, có thể do dữ liệu đầu vào gây lỗi), <code>302</code>/<code>307</code> (chuyển hướng).</li>
+<li>Các header bảo mật nên kiểm tra: <code>Strict-Transport-Security</code>, <code>Content-Security-Policy</code>, <code>X-Content-Type-Options</code>, <code>Set-Cookie</code> (với <code>Secure</code>, <code>HttpOnly</code>, <code>SameSite</code>), <code>Referrer-Policy</code>, <code>Cross-Origin-*</code>.</li>
+</ul>
+<h4 id="4-uri-uniform-resource-identifier">4. URI – Uniform Resource Identifier</h4>
+<ul>
+<li>URL (Uniform Resource Locator) là một dạng của URI. Ví dụ: <code>https://www.example.com/shop/item?id=1#reviews</code>.</li>
+<li>Các thành phần của URI:<ul>
+<li><strong>Scheme (protocol):</strong> giao thức, ví dụ <code>https</code>.</li>
+<li><strong>Userinfo (username:password):</strong> thông tin chứng thực trong URL — không nên dùng; dễ bị ghi vào log.</li>
+<li><strong>Host:</strong> tên miền hoặc địa chỉ IP của máy chủ.</li>
+<li><strong>Port:</strong> cổng dịch vụ (có thể bỏ qua nếu là cổng mặc định).</li>
+<li><strong>Path:</strong> đường dẫn tài nguyên trên máy chủ.</li>
+<li><strong>Query:</strong> các tham số truy vấn, ví dụ <code>?id=1&amp;lang=vi</code>.</li>
+<li><strong>Fragment:</strong> vị trí trong tài nguyên, không được gửi lên máy chủ.</li>
+</ul>
+</li>
+</ul>
+<figure class="shot"><a class="zoom" href="assets/img/image008.jpg" target="_blank" rel="noopener"><img src="assets/img/image008.jpg" alt="Hình minh họa" loading="lazy"></a></figure>
+<p class="caption">Hình 5: Thành phần của URI</p>
+<h4 id="5-diem-vao-ung-dung">5. Điểm vào ứng dụng</h4>
+<ul>
+<li><strong>Điểm vào (input vector)</strong> là bất kỳ nơi nào ứng dụng nhận dữ liệu từ người dùng hoặc hệ thống bên ngoài để xử lý, bao gồm:<ul>
+<li>Tham số trong URL (path, query string).</li>
+<li>Tham số trong body: form, JSON, XML, multipart/form-data.</li>
+<li>Giá trị header: Cookie, Authorization, Referer, User-Agent, X-Forwarded-For, các header tùy chỉnh.</li>
+<li>Dữ liệu từ WebSocket, GraphQL query, tham số API.</li>
+<li>Tên file và nội dung file upload.</li>
+</ul>
+</li>
+</ul>
+<figure class="shot"><a class="zoom" href="assets/img/image009.jpg" target="_blank" rel="noopener"><img src="assets/img/image009.jpg" alt="Hình minh họa" loading="lazy"></a></figure>
+<p class="caption">Hình 6: Điểm vào ứng dụng trong HTTP Request</p>
+<h4 id="6-intercept-proxy">6. Intercept proxy</h4>
+<ul>
+<li>Intercept proxy là công cụ đứng giữa trình duyệt và ứng dụng để quan sát, sửa đổi và phát lại các request/response HTTP.</li>
+<li>Dùng để gửi các giá trị đã chỉnh sửa mà trình duyệt không cho phép nhập trực tiếp (ví dụ: tham số ẩn, header, JSON body).</li>
+<li>Các công cụ phổ biến: <strong>Burp Suite</strong> (Community và Professional), <strong>OWASP ZAP</strong>. Cả hai đều có chức năng chặn (intercept), lặp lại (Repeater) và fuzzing. Hướng dẫn cài đặt xem Phần 4.</li>
+</ul>
+<figure class="shot"><a class="zoom" href="assets/img/image010.jpg" target="_blank" rel="noopener"><img src="assets/img/image010.jpg" alt="Hình minh họa" loading="lazy"></a></figure>
+<p class="caption">Hình 7: Giao diện Burp Suite</p>
+<h3 id="ii-phuong-phap-danh-gia-an-toan-thong-tin-ung-dung-web">II. Phương pháp đánh giá an toàn thông tin ứng dụng web</h3>
+<p>Quy trình đánh giá gồm các bước:</p>
+<ol>
+<li>Xây dựng cấu trúc site và danh mục thư mục.</li>
+<li>Liệt kê tất cả điểm vào ứng dụng.</li>
+<li>Xác định khả năng tấn công.</li>
+<li>Kiểm tra khả năng mắc lỗi (thủ công).</li>
+<li>Kiểm tra lại bằng công cụ tự động.</li>
+</ol>
+<h4 id="1-xay-dung-cau-truc-site-thu-muc">1. Xây dựng cấu trúc site, thư mục</h4>
+<p>Mục tiêu: duyệt toàn bộ chức năng của ứng dụng qua intercept proxy và thu được sitemap.</p>
+<p>Các bước:</p>
+<ul>
+<li><strong>Bước 1 – Phân loại:</strong> chia ứng dụng thành hai phần: chức năng không cần đăng nhập và chức năng cần đăng nhập.</li>
+<li><strong>Bước 2 – Khám phá không cần đăng nhập:</strong><ul>
+<li><em>Passive crawl:</em> cấu hình proxy để ghi lại toàn bộ request/response, sau đó duyệt ứng dụng như người dùng thông thường (liên kết, biểu mẫu, quy trình nhiều bước). Chú ý các API được gọi ngầm từ JavaScript.</li>
+<li><em>Active crawl (spider/crawler):</em> sau khi duyệt xong, chạy crawler để tìm thêm nội dung. Phải đặt phạm vi (scope) để tránh tác động không mong muốn: không crawl các URL đăng xuất, xóa dữ liệu, gửi email hàng loạt, hoặc tạo bản ghi rác (ví dụ: gửi comment tự động).</li>
+</ul>
+</li>
+<li><strong>Bước 3 – Khám phá có đăng nhập:</strong> chỉ dùng passive crawl. Đăng nhập bằng từng vai trò (người dùng thường, quản trị, ...) để xác định nội dung và chức năng tương ứng; so sánh sitemap giữa các vai trò.</li>
+<li><strong>Bước 4 – Tìm nội dung ẩn:</strong> nếu được cấp tài khoản hệ thống (ví dụ tài khoản SSH/quản trị), đối chiếu với cấu trúc thư mục trên máy chủ để xác định file và thư mục không được liên kết trên giao diện. Truy cập các đường dẫn này qua proxy.</li>
+<li><strong>Bước 5 – Lưu kết quả:</strong> lưu sitemap và toàn bộ request/response làm bằng chứng. Nên lưu trạng thái của công cụ (project file) để có thể tái hiện.</li>
+</ul>
+<p>Lưu ý:</p>
+<ul>
+<li>Mọi thao tác duyệt phải đi qua proxy để có đầy đủ dữ liệu.</li>
+<li>Với ứng dụng một trang (SPA), cần đọc mã JavaScript (source map nếu có) hoặc theo dõi các lời gọi API để liệt kê endpoint.</li>
+</ul>
+<h4 id="2-xac-dinh-tat-ca-diem-vao-ung-dung">2. Xác định tất cả điểm vào ứng dụng</h4>
+<p>Phân tích sitemap và các request thu được để liệt kê điểm vào, đồng thời nhận diện cơ chế bảo mật:</p>
+<ul>
+<li><strong>Chức năng cốt lõi:</strong> ứng dụng làm gì, mỗi chức năng tương tác với thành phần nào (cơ sở dữ liệu, hệ thống file, dịch vụ bên ngoài, email).</li>
+<li><strong>Cơ chế bảo mật:</strong><ul>
+<li>Đăng nhập dùng mật khẩu, token, SSO hay passkey? Có MFA không? Có captcha hoặc khóa tài khoản sau nhiều lần sai không?</li>
+<li>Quản lý phiên: cookie hay token (JWT)? Có cấp phiên mới sau khi đăng nhập không? Thời hạn phiên, cờ <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite</code>?</li>
+<li>Đăng ký, quên mật khẩu: quy trình xác minh là gì, token đặt lại có hết hạn và dùng một lần không?</li>
+<li>Phân quyền: kiểm soát theo vai trò (RBAC) hay theo đối tượng (ABAC, kiểm tra quyền trên từng bản ghi)?</li>
+</ul>
+</li>
+</ul>
+<p>Cập nhật thông tin vào bảng &quot;Danh mục điểm vào ứng dụng&quot; (biểu mẫu nội bộ BM.QTĐG.ATTT.03). Các điểm vào cần thu thập:</p>
+<ul>
+<li>Mọi URL có chuỗi truy vấn.</li>
+<li>Mọi tham số gửi qua URL.</li>
+<li>Mọi tham số trong body của POST/PUT/PATCH (form, JSON, XML, multipart).</li>
+<li>Mọi cookie.</li>
+<li>Mọi header mà ứng dụng xử lý: User-Agent, Referer, Accept-Language, Host, X-Forwarded-For, Authorization và các header tùy chỉnh.</li>
+<li>Mọi tham số trong API (REST, GraphQL, WebSocket).</li>
+</ul>
+<figure class="shot"><a class="zoom" href="assets/img/image011.jpg" target="_blank" rel="noopener"><img src="assets/img/image011.jpg" alt="Hình minh họa" loading="lazy"></a></figure>
+<p class="caption">Hình 8: Xác định điểm vào ứng dụng</p>
+<p><strong>URL và REST-style URL.</strong> Các thành phần đứng trước query string thường là thư mục hoặc tên file, nhưng với REST-style URL chúng có thể là tham số:</p>
+<ul>
+<li><code>https://shop.example.com/browse/electronics/iphone-15/</code> — <code>electronics</code> và <code>iphone-15</code> có thể là tham số tìm kiếm.</li>
+<li><code>https://news.example.com/2026/11/29/bai-viet-moi/</code> — mỗi đoạn có thể là tham số đầu vào.</li>
+</ul>
+<p>Các ứng dụng thường dùng <code>mod_rewrite</code> (Apache), URL rewrite (IIS) hoặc routing của framework để tạo URL kiểu này, nên cấu trúc URL không luôn phản ánh cấu trúc thư mục thật.</p>
+<p><strong>Tham số không theo chuẩn <code>name=value</code>.</strong> Một số ứng dụng dùng dấu phân tách khác, ví dụ:</p>
+<div class="codeblock"><button type="button" class="copy">Sao chép</button><pre><code class="language-text">/dir/file;foo=bar&amp;foo2=bar2
+/dir/file?foo=bar$foo2=bar2
+/dir/file/foo%3dbar%26foo2%3dbar2
+/dir/file?data=%3cfoo%3ebar%3c%2ffoo%3e%3cfoo2%3ebar2%3c%2ffoo2%3e
+</code></pre></div>
+<p>Để xử lý, cần giải mã (URL decode, base64 decode) hoặc phân tách theo đúng quy tắc của ứng dụng. Ví dụ, chuỗi <code>%3cfoo%3ebar%3c%2ffoo%3e%3cfoo2%3ebar2%3c%2ffoo2%3e</code> sau khi URL decode là <code>&lt;foo&gt;bar&lt;/foo&gt;&lt;foo2&gt;bar2&lt;/foo2&gt;</code> — gồm hai điểm vào (<code>foo</code> và <code>foo2</code>), và nếu nội dung là XML thì cần kiểm tra cả XML injection và XXE. Bỏ qua bước này sẽ bỏ sót nhiều lỗ hổng.</p>
+<p><strong>Header.</strong> Nhiều ứng dụng ghi log hoặc thay đổi hành vi theo header:</p>
+<ul>
+<li><code>Referer</code> có thể được dùng để hiển thị nội dung hoặc ghi log.</li>
+<li><code>User-Agent</code> có thể quyết định giao diện (di động hay máy tính) hoặc được hiển thị trong trang quản trị.</li>
+<li>Để kiểm tra một header có được ứng dụng xử lý hay không, thay đổi giá trị của nó trong proxy (Repeater) và quan sát phản hồi.</li>
+</ul>
+<figure class="shot"><a class="zoom" href="assets/img/image012.jpg" target="_blank" rel="noopener"><img src="assets/img/image012.jpg" alt="Hình minh họa" loading="lazy"></a></figure>
+<p class="caption">Hình 9: Thay đổi User-Agent qua proxy</p>
+<p>Ví dụ bảng danh mục điểm vào (kết quả bước này):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>STT</th>
+<th>URL</th>
+<th>Phương thức</th>
+<th>Mô tả</th>
+<th>Đánh giá khả năng lỗi</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><a href="https://app.example.com">https://app.example.com</a></td>
+<td>Cookie</td>
+<td><code>session</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="https://app.example.com">https://app.example.com</a></td>
+<td>User-Agent</td>
+<td>Header</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="https://app.example.com/login">https://app.example.com/login</a></td>
+<td>GET</td>
+<td>Trang đăng nhập</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="https://app.example.com/products?id=1">https://app.example.com/products?id=1</a></td>
+<td>GET</td>
+<td>Điểm vào <code>id</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="https://app.example.com/login">https://app.example.com/login</a></td>
+<td>POST</td>
+<td>Điểm vào <code>username</code>, <code>password</code></td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table></div>
+<h4 id="3-xac-dinh-kha-nang-tan-cong">3. Xác định khả năng tấn công</h4>
+<p>Với mỗi điểm vào, xác định lỗi có thể xảy ra dựa trên chức năng của nó. Bảng ánh xạ tham khảo:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Chức năng/Tương tác</th>
+<th>Khả năng mắc lỗi</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Truy vấn cơ sở dữ liệu</td>
+<td>SQL injection, NoSQL injection</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Gọi lệnh hệ thống (ping, convert, xử lý ảnh)</td>
+<td>OS command injection</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Upload và download file</td>
+<td>Path traversal, unrestricted file upload, stored XSS</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Hiển thị dữ liệu người dùng nhập</td>
+<td>XSS (reflected, stored, DOM-based)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Chuyển hướng động (redirect, callback, returnUrl)</td>
+<td>Open redirect, SSRF</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Đăng nhập, đăng ký, quên mật khẩu</td>
+<td>Liệt kê người dùng, brute force, mật khẩu yếu, lỗ hổng reset token</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Xác thực nhiều bước, SSO, OAuth</td>
+<td>Bypass MFA, lỗi cấu hình OAuth/OIDC</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Phiên đăng nhập</td>
+<td>Session fixation, token đoán được, JWT không kiểm tra chữ ký</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Chức năng thay đổi trạng thái (đổi mật khẩu, chuyển tiền, xóa)</td>
+<td>CSRF</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Truy cập tài nguyên theo ID</td>
+<td>IDOR/BOLA (phân quyền ngang)</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Chức năng quản trị</td>
+<td>Leo thang đặc quyền (phân quyền dọc)</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Gửi email, SMS</td>
+<td>Lạm dụng để gửi spam, email/header injection</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Thành phần bên thứ ba (thư viện, framework)</td>
+<td>Lỗ hổng đã công bố (CVE), thư viện lỗi thời</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Dữ liệu nhạy cảm truyền trên mạng</td>
+<td>Thiếu TLS, cookie không <code>Secure</code></td>
+</tr>
+<tr>
+<td>15</td>
+<td>Đầu vào là XML, YAML, dữ liệu tuần tự hóa</td>
+<td>XXE, deserialization</td>
+</tr>
+</tbody></table></div>
+<p>Với thành phần bên thứ ba, tra cứu lỗ hổng đã công bố theo đúng phiên bản bằng các nguồn chính thức: cơ sở dữ liệu CVE/NVD (<a href="https://nvd.nist.gov">nvd.nist.gov</a>), GitHub Advisory Database, hoặc trang bảo mật của nhà cung cấp. Không dựa vào các trang đã ngừng cập nhật.</p>
+<p>Ví dụ phân tích sitemap (ứng dụng mẫu):</p>
+<ul>
+<li>Thư mục <code>/auth</code> có chức năng đăng nhập: kiểm tra xác thực, quản lý phiên, kiểm soát truy cập.</li>
+<li>Trang tìm kiếm với tham số <code>q</code> hiển thị lại nội dung: kiểm tra XSS phản xạ và SQL injection.</li>
+<li>Trang <code>/orders/{id}</code>: kiểm tra IDOR bằng cách đổi <code>id</code> sang giá trị của người dùng khác.</li>
+<li>Trang <code>/admin</code> (chỉ thấy khi đăng nhập quản trị): kiểm tra xem người dùng thường có truy cập được không.</li>
+<li>Chức năng tải file lên: kiểm tra loại file, đường dẫn lưu, và có thể truy cập trực tiếp không.</li>
+</ul>
+<p>Kết quả: cập nhật các lỗi dự đoán vào cột &quot;Đánh giá khả năng lỗi&quot; của bảng danh mục điểm vào.</p>
+<h4 id="4-kiem-tra-kha-nang-mac-loi">4. Kiểm tra khả năng mắc lỗi</h4>
+<p>Dựa trên các lỗi dự đoán, kiểm tra từng điểm vào. Nhóm lỗi chính:</p>
+<ul>
+<li><strong>Xác thực:</strong> liệt kê người dùng, tấn công đoán mật khẩu, chính sách mật khẩu, MFA.</li>
+<li><strong>Quản lý phiên:</strong> session fixation, session hijacking, CSRF, thời hạn phiên, đăng xuất có vô hiệu hóa phiên không.</li>
+<li><strong>Phân quyền và logic nghiệp vụ:</strong> IDOR/BOLA, leo thang đặc quyền, bỏ qua quy trình nhiều bước, thao túng giá trị (giá, số lượng, trạng thái).</li>
+<li><strong>Mã hóa:</strong> dữ liệu nhạy cảm truyền bằng HTTP, lưu bằng thuật toán yếu (MD5, SHA-1 không muối), cấu hình TLS yếu.</li>
+<li><strong>Kiểm tra đầu vào:</strong> fuzzing để tìm injection, XSS, path traversal, SSRF, XXE, deserialization.</li>
+<li><strong>Cấu hình và thông tin rò rỉ:</strong> thông báo lỗi chi tiết, file cấu hình, header lộ phiên bản, CORS quá rộng, thiếu security headers.</li>
+</ul>
+<p>Phương pháp fuzzing (kiểm tra bằng cách gửi dữ liệu bất thường tới điểm vào và phân tích phản hồi) được áp dụng cho:</p>
+<ul>
+<li><strong>URI:</strong> path, tên file, tên và giá trị tham số, ký tự phân tách.</li>
+<li><strong>Phương thức HTTP:</strong> thử PUT, DELETE, PATCH, OPTIONS, TRACE trên các endpoint; kiểm tra xem máy chủ có chấp nhận phương thức không được tài liệu hóa không.</li>
+<li><strong>Header và cookie:</strong> giá trị các header ứng dụng xử lý, cookie phiên.</li>
+<li><strong>Body:</strong> JSON, XML, form-data; thay đổi kiểu dữ liệu (chuỗi thành số, mảng thành đối tượng).</li>
+</ul>
+<p>Phân tích kết quả fuzzing dựa trên:</p>
+<ul>
+<li><strong>Mã trạng thái HTTP:</strong> ví dụ <code>500</code> do lỗi xử lý, <code>401</code>/<code>403</code> khác biệt giữa các vai trò.</li>
+<li><strong>Thông báo lỗi:</strong> stack trace, tên bảng, đường dẫn file.</li>
+<li><strong>Thay đổi độ dài hoặc thời gian phản hồi:</strong> dấu hiệu của blind injection (ví dụ: thêm độ trễ có kiểm soát).</li>
+<li><strong>Kết nối bị ngắt hoặc dịch vụ ngừng:</strong> cần ghi nhận và báo cáo ngay, vì đây là tác động đến dịch vụ.</li>
+<li><strong>Nhật ký (log) phía máy chủ:</strong> nếu có quyền truy cập, đối chiếu để xác nhận.</li>
+</ul>
+<p>Mỗi loại lỗi có vị trí fuzzing, payload và cách nhận diện khác nhau; chi tiết xem Mục III.</p>
+<h4 id="5-kiem-tra-bang-cong-cu-tu-dong">5. Kiểm tra bằng công cụ tự động</h4>
+<p>Công cụ tự động giúp phát hiện các lỗi bị bỏ sót và bao phủ điểm vào lớn, nhưng có thể cho kết quả sai (false positive) và bỏ sót lỗi logic.</p>
+<p>Nguyên tắc khi dùng công cụ quét động (DAST):</p>
+<ul>
+<li>Chỉ sử dụng khi được trưởng nhóm đánh giá và đơn vị chủ quản cho phép bằng văn bản.</li>
+<li>Thỏa thuận thời gian quét với đơn vị vận hành; chọn khung giờ tải thấp.</li>
+<li>Đặt phạm vi (scope) rõ ràng; loại trừ các chức năng ghi dữ liệu thật (đăng ký hàng loạt, gửi email, thanh toán, xóa dữ liệu) hoặc chỉ dùng môi trường kiểm thử.</li>
+<li>Giới hạn tốc độ quét (rate limit) để không làm sập dịch vụ.</li>
+<li>Người đánh giá phải theo dõi trực tiếp trong suốt quá trình quét.</li>
+</ul>
+<p>Quy trình sau quét:</p>
+<ol>
+<li>Phân tích kết quả: loại bỏ cảnh báo giả bằng cách tái hiện thủ công.</li>
+<li>So sánh với danh mục điểm vào: nếu công cụ tìm thấy điểm vào mới, cập nhật danh mục và kiểm tra lại bằng tay.</li>
+<li>Với lỗi mới mà kiểm tra thủ công không phát hiện, xác định điểm vào tương ứng, bổ sung vào danh mục và kiểm tra lại.</li>
+<li>Cập nhật đầy đủ thông tin điểm vào và lỗi đã xác nhận vào các bảng báo cáo.</li>
+</ol>
+<p>Công cụ cụ thể và hướng dẫn sử dụng xem Phần 4.</p>
+<h3 id="iii-huong-dan-kiem-tra-kha-nang-mac-loi">III. Hướng dẫn kiểm tra khả năng mắc lỗi</h3>
+<p>Mục này hướng dẫn kiểm tra thủ công các lỗi thường gặp. Chỉ thực hiện trên hệ thống đã được cấp phép, trên môi trường kiểm thử hoặc trong khung giờ đã thỏa thuận. Không gửi payload làm thay đổi hoặc xóa dữ liệu thật; ưu tiên payload chỉ đọc hoặc payload có độ trễ có kiểm soát.</p>
+<h4 id="1-kiem-tra-loi-nhung-ma-injection">1. Kiểm tra lỗi nhúng mã (Injection)</h4>
+<p><strong>Mô tả:</strong> Lỗi nhúng mã xảy ra khi dữ liệu người dùng được ghép trực tiếp vào câu truy vấn hoặc lệnh hệ thống mà không được kiểm tra hoặc tham số hóa. Kẻ tấn công có thể đọc, sửa, xóa dữ liệu, bỏ qua xác thực, hoặc chiếm quyền máy chủ.</p>
+<p>Lỗi nhúng mã phổ biến: SQL injection, NoSQL injection, OS command injection, LDAP injection, template injection (SSTI).</p>
+<p><strong>a. SQL injection</strong></p>
+<p>Quy trình:</p>
+<ol>
+<li>Từ danh mục điểm vào, chọn các tham số có khả năng truy vấn cơ sở dữ liệu (ID, tìm kiếm, bộ lọc, sắp xếp).</li>
+<li>Gửi ký tự gây lỗi (ví dụ dấu nháy đơn <code>&#39;</code>) và quan sát: thông báo lỗi, mã HTTP <code>500</code>, thay đổi nội dung, độ dài hoặc thời gian phản hồi.</li>
+<li>Nếu lỗi biến mất khi thêm cặp nháy (<code>&#39;&#39;</code>) thì ký tự gây lỗi là do cú pháp SQL, có khả năng có lỗi injection.</li>
+<li>Nếu không có thông báo lỗi, kiểm tra <strong>Blind SQL injection</strong>:<ul>
+<li><em>Boolean-based:</em> so sánh hai điều kiện đúng và sai, ví dụ thêm <code>AND 1=1</code> và <code>AND 1=2</code> vào tham số. Nếu nội dung phản hồi khác nhau tương ứng, có khả năng mắc lỗi.</li>
+<li><em>Time-based:</em> dùng hàm trì hoãn của hệ quản trị cơ sở dữ liệu và đo thời gian phản hồi. So sánh với thời gian bình thường và lặp lại nhiều lần để loại trừ nhiễu mạng.</li>
+</ul>
+</li>
+</ol>
+<p>Ví dụ hàm trì hoãn (chỉ dùng trong kiểm thử được cấp phép):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Hệ quản trị CSDL</th>
+<th>Hàm trì hoãn ví dụ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MySQL / MariaDB</td>
+<td><code>SLEEP(5)</code></td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td><code>pg_sleep(5)</code></td>
+</tr>
+<tr>
+<td>Microsoft SQL Server</td>
+<td><code>WAITFOR DELAY &#39;0:0:5&#39;</code></td>
+</tr>
+<tr>
+<td>Oracle</td>
+<td><code>DBMS_SESSION.SLEEP(5)</code> (phiên bản 18c trở lên) hoặc <code>DBMS_LOCK.SLEEP(5)</code></td>
+</tr>
+</tbody></table></div>
+<p>Lưu ý: cần đối chiếu mã nguồn khi có thể để tránh kết luận sai (ví dụ phản hồi chậm do chính ứng dụng).</p>
+<p>Khi đã xác nhận có lỗi, có thể dùng công cụ như <strong>sqlmap</strong> để đánh giá mức độ khai thác, nhưng chỉ chạy với phạm vi và tùy chọn đã được phê duyệt (ví dụ không dump bảng chứa dữ liệu cá nhân).</p>
+<p><strong>b. OS command injection</strong></p>
+<ul>
+<li>Tại các điểm vào có chức năng gọi lệnh hệ thống (ping, nén file, chuyển đổi ảnh), chèn ký tự nối lệnh như <code>;</code>, <code>|</code>, <code>&amp;&amp;</code>, <code>||</code>, hoặc xuống dòng (<code>%0a</code>), kèm lệnh vô hại như <code>id</code> (Linux) hoặc <code>whoami</code> (Windows).</li>
+<li>Chọn lệnh theo hệ điều hành máy chủ (xác định bằng header <code>Server</code>, đường dẫn, hoặc thử cả hai).</li>
+<li>Nếu lệnh không trả về kết quả, dùng kỹ thuật trì hoãn có kiểm soát (ví dụ <code>sleep 5</code> hoặc <code>ping -n 5 127.0.0.1</code> trên Windows) và đo thời gian.</li>
+<li>Lặp lại với payload khác để loại trừ kết quả trùng ngẫu nhiên.</li>
+</ul>
+<p><strong>c. Ví dụ phân tích mã (minh họa)</strong></p>
+<p>Mã dễ bị tấn công (Java, nối chuỗi trực tiếp):</p>
+<div class="codeblock"><button type="button" class="copy">Sao chép</button><pre><code class="language-java">String query = &quot;SELECT * FROM accounts WHERE custID=&#39;&quot; + request.getParameter(&quot;id&quot;) + &quot;&#39;&quot;;
+</code></pre></div>
+<p>Giá trị <code>id</code> là <code>&#39; OR &#39;1&#39;=&#39;1</code> làm điều kiện luôn đúng và trả về toàn bộ tài khoản. Cách khắc phục đúng là dùng truy vấn tham số hóa:</p>
+<div class="codeblock"><button type="button" class="copy">Sao chép</button><pre><code class="language-java">PreparedStatement ps = conn.prepareStatement(&quot;SELECT * FROM accounts WHERE custID = ?&quot;);
+ps.setString(1, request.getParameter(&quot;id&quot;));
+</code></pre></div>
+<p><strong>d. Ghi chú khi đánh giá</strong></p>
+<ul>
+<li>Phát hiện lỗi nhúng mã dễ hơn khi rà soát mã nguồn so với kiểm thử hộp đen, vì có thể thấy rõ ranh giới giữa dữ liệu và câu lệnh.</li>
+<li>Công cụ tự động có thể gợi ý điểm nghi ngờ nhưng không thể chắc chắn tấn công thành công; cần kiểm chứng bằng tay.</li>
+</ul>
+<h4 id="2-kiem-tra-loi-cross-site-scripting-xss">2. Kiểm tra lỗi Cross-site scripting (XSS)</h4>
+<p><strong>Mô tả:</strong> XSS xảy ra khi ứng dụng đưa dữ liệu do người dùng cung cấp vào trang web mà không mã hóa đúng ngữ cảnh. Mã script do kẻ tấn công chèn sẽ chạy trên trình duyệt của người dùng khác, từ đó có thể đánh cắp phiên, thực hiện thao tác thay mặt nạn nhân, hoặc thay đổi giao diện.</p>
+<p>Các loại chính:</p>
+<ul>
+<li><strong>Reflected XSS:</strong> dữ liệu gửi trong request được phản hồi ngay trong trang (ví dụ kết quả tìm kiếm).</li>
+<li><strong>Stored XSS:</strong> dữ liệu được lưu trên máy chủ (bình luận, tên hiển thị, nội dung hồ sơ) rồi hiển thị cho người khác.</li>
+<li><strong>DOM-based XSS:</strong> mã JavaScript phía client đọc dữ liệu không đáng tin (ví dụ <code>location.hash</code>, <code>postMessage</code>) và ghi vào DOM mà không kiểm tra.</li>
+<li><strong>HTTP header injection / response splitting:</strong> dữ liệu được đưa vào header phản hồi; ký tự xuống dòng <code>%0d%0a</code> có thể chèn header mới.</li>
+</ul>
+<p>Phương pháp:</p>
+<ol>
+<li><strong>Xác định nơi dữ liệu xuất hiện lại.</strong> Gửi một chuỗi đánh dấu duy nhất (ví dụ <code>xss7f3a</code>) vào từng điểm vào và tìm trong phản hồi. Ghi nhận vị trí: nội dung HTML, thuộc tính, JavaScript, URL, hay header.</li>
+<li><strong>Xác định ngữ cảnh.</strong> Mỗi ngữ cảnh cần cách thoát khác nhau:<ul>
+<li>Nội dung HTML: cần ký tự <code>&lt;</code> <code>&gt;</code>.</li>
+<li>Giá trị thuộc tính: cần thoát dấu nháy kép hoặc đơn để thoát khỏi thuộc tính.</li>
+<li>Bên trong thẻ <code>&lt;script&gt;</code> hoặc chuỗi JavaScript: cần thoát chuỗi.</li>
+<li>URL (<code>href</code>, <code>src</code>): kiểm tra scheme <code>javascript:</code> và <code>data:</code>.</li>
+</ul>
+</li>
+<li><strong>Thử payload theo ngữ cảnh</strong> và quan sát ứng dụng có lọc, mã hóa, hay loại bỏ không. Thử cả mã hóa thực thể HTML, mã hóa URL, và chữ hoa/thường lẫn lộn để kiểm tra bộ lọc.</li>
+<li><strong>Kiểm tra lưu trữ (Stored XSS).</strong> Với các chức năng lưu dữ liệu người dùng, gửi payload và kiểm tra hiển thị ở các trang khác, với tài khoản khác và ở giao diện quản trị.</li>
+<li><strong>Kiểm tra DOM XSS.</strong> Rà soát JavaScript phía client, theo dõi luồng dữ liệu từ nguồn (<code>location</code>, <code>document.referrer</code>, <code>postMessage</code>, <code>localStorage</code>) đến đích nguy hiểm (<code>innerHTML</code>, <code>eval</code>, <code>document.write</code>). Có thể dùng công cụ tự động cho nguồn và đích, rồi kiểm chứng bằng tay.</li>
+<li><strong>Kiểm tra header injection.</strong> Gửi <code>%0d%0a</code> trong tham số được đưa vào header (ví dụ <code>Location</code>, <code>Set-Cookie</code>). Nếu header mới xuất hiện trong phản hồi, ứng dụng có lỗi.</li>
+</ol>
+<p>Ví dụ payload kiểm tra (chỉ dùng để xác nhận sự tồn tại của lỗi, không gây tác động):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mục đích</th>
+<th>Payload minh họa</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Xác nhận thực thi JavaScript cơ bản</td>
+<td><code>&lt;script&gt;alert(1)&lt;/script&gt;</code></td>
+</tr>
+<tr>
+<td>Thoát thuộc tính</td>
+<td><code>&quot; autofocus onfocus=alert(1) x=&quot;</code></td>
+</tr>
+<tr>
+<td>Thẻ sự kiện không cần <code>script</code></td>
+<td><code>&lt;img src=x onerror=alert(1)&gt;</code></td>
+</tr>
+<tr>
+<td>Thử bộ lọc đơn giản</td>
+<td><code>&lt;ScRiPt&gt;alert(1)&lt;/ScRiPt&gt;</code>, <code>&lt;scr&lt;script&gt;ipt&gt;alert(1)&lt;/script&gt;</code></td>
+</tr>
+<tr>
+<td>URL có scheme nguy hiểm</td>
+<td><code>javascript:alert(1)</code> trong <code>href</code> hoặc <code>src</code></td>
+</tr>
+</tbody></table></div>
+<p>Ví dụ tình huống:</p>
+<p>Mã sau đặt dữ liệu người dùng vào thuộc tính HTML mà không mã hóa:</p>
+<div class="codeblock"><button type="button" class="copy">Sao chép</button><pre><code class="language-html">&lt;input name=&quot;creditcard&quot; type=&quot;text&quot; value=&quot;${param.CC}&quot;&gt;
+</code></pre></div>
+<p>Giá trị <code>CC</code> là <code>&quot;&gt;&lt;script&gt;alert(document.domain)&lt;/script&gt;</code> sẽ thoát khỏi thuộc tính và chạy mã. Cách khắc phục: mã hóa đầu ra theo ngữ cảnh (HTML attribute encoding) và áp dụng Content Security Policy.</p>
+<p><strong>Đánh giá phòng vệ hiện đại:</strong> ghi nhận sự có mặt và cấu hình của:</p>
+<ul>
+<li><strong>Content-Security-Policy:</strong> kiểm tra có cấm <code>unsafe-inline</code> và <code>unsafe-eval</code> không; có giới hạn nguồn script không.</li>
+<li><strong>Trusted Types</strong> (nếu ứng dụng dùng): giảm DOM XSS.</li>
+<li><strong>Cookie <code>HttpOnly</code>:</strong> hạn chế việc đọc cookie phiên bằng JavaScript (không ngăn XSS, nhưng giảm tác động).</li>
+<li>Framework tự động mã hóa (React, Angular, Vue, Razor, Thymeleaf): kiểm tra các điểm dùng API bỏ qua mã hóa như <code>dangerouslySetInnerHTML</code>, <code>v-html</code>, <code>[innerHTML]</code>, <code>@Html.Raw</code>.</li>
+</ul>
+<p>Công cụ tự động có thể phát hiện XSS, nhưng với các ứng dụng dùng nhiều JavaScript, Flash/Silverlight (đã ngừng hỗ trợ) hoặc Web Components, cần kết hợp rà soát mã nguồn và kiểm chứng bằng tay.</p>
+<h4 id="3-kiem-tra-lo-hong-csrf">3. Kiểm tra lỗ hổng CSRF</h4>
+<p><strong>Mô tả:</strong> CSRF (Cross-Site Request Forgery) cho phép kẻ tấn công khiến trình duyệt của người dùng đã đăng nhập gửi một yêu cầu không mong muốn tới ứng dụng, ví dụ đổi email, chuyển tiền, thay đổi quyền. Cookie phiên được trình duyệt tự gửi kèm nên yêu cầu được xem là hợp lệ, nếu ứng dụng không có cơ chế xác minh nguồn gốc.</p>
+<p>Phương pháp:</p>
+<ol>
+<li><strong>Xác định các chức năng thay đổi trạng thái</strong> (POST, PUT, DELETE, hoặc GET có tác dụng ghi): đổi mật khẩu, đổi email, thêm/xóa người dùng, chuyển tiền, đổi cấu hình.</li>
+<li><strong>Kiểm tra token chống CSRF.</strong> Với mỗi yêu cầu, xem có token ngẫu nhiên gắn với phiên không. Thử:<ul>
+<li>Xóa token khỏi yêu cầu: yêu cầu vẫn thành công?</li>
+<li>Dùng token của tài khoản khác hoặc token cũ: yêu cầu vẫn thành công?</li>
+<li>Đổi phương thức từ POST sang GET: chức năng vẫn chạy?</li>
+</ul>
+</li>
+<li><strong>Kiểm tra cookie <code>SameSite</code>.</strong> Với trình duyệt hiện đại, <code>SameSite=Lax</code> (mặc định cho nhiều trình duyệt khi không khai báo) hạn chế gửi cookie trong yêu cầu liên site, nhưng không bảo vệ đầy đủ với mọi trường hợp (ví dụ yêu cầu top-level GET có tác dụng ghi, hoặc các site cùng site). Ghi nhận cấu hình và không coi <code>SameSite</code> là biện pháp duy nhất.</li>
+<li><strong>Kiểm tra xác minh header:</strong> <code>Origin</code> và <code>Referer</code> có được kiểm tra phía máy chủ không.</li>
+<li><strong>Tạo trang kiểm thử CSRF</strong> (HTML có biểu mẫu tự động gửi) trên máy kiểm thử, mở trong trình duyệt đã đăng nhập tài khoản kiểm thử, và xác nhận chức năng được thực hiện. Với yêu cầu GET, dùng thẻ <code>&lt;img&gt;</code> hoặc thẻ tương tự; với POST, dùng biểu mẫu ẩn và tự động gửi.</li>
+</ol>
+<p>Ví dụ tình huống:</p>
+<p>Ứng dụng chuyển tiền bằng GET và không có token:</p>
+<div class="codeblock"><button type="button" class="copy">Sao chép</button><pre><code class="language-text">https://bank.example.com/transfer?amount=1500&amp;destination=4673243243
+</code></pre></div>
+<p>Trang khác có thẻ <code>&lt;img src=&quot;https://bank.example.com/transfer?amount=1500&amp;destination=...&quot;&gt;</code> sẽ làm trình duyệt gửi yêu cầu khi nạn nhân mở trang. Khắc phục: không dùng GET cho thao tác ghi; bắt buộc token CSRF hoặc xác minh <code>Origin</code>; áp dụng <code>SameSite</code>.</p>
+<p>Lưu ý: nếu ứng dụng có lỗi XSS, kẻ tấn công có thể lấy token CSRF từ trang và gửi yêu cầu hợp lệ, nên cần kiểm tra cả hai lỗi cùng lúc.</p>
+<h4 id="4-kiem-tra-cac-thao-tac-voi-file">4. Kiểm tra các thao tác với file</h4>
+<p><strong>Mô tả:</strong> Ứng dụng nhận tên file hoặc đường dẫn từ người dùng (tham số tải xuống, tải lên, include template). Nếu không kiểm tra và chuẩn hóa đường dẫn phía server, kẻ tấn công có thể đọc file ngoài phạm vi cho phép (path traversal), tải lên file độc hại và thực thi chúng.</p>
+<p>Phương pháp:</p>
+<ol>
+<li><strong>Path traversal / LFI.</strong> Tìm điểm vào nhận tên file (ví dụ <code>?page=download.html</code>). Thử:<ul>
+<li>Thay bằng đường dẫn lên thư mục cha: <code>../../../../etc/passwd</code> (Linux) hoặc <code>..\..\..\..\windows\win.ini</code> (Windows).</li>
+<li>Thử mã hóa: <code>%2e%2e%2f</code>, <code>..%252f</code> (mã hóa kép), <code>....//</code> (khi ứng dụng xóa <code>../</code> một lần).</li>
+<li>Quan sát: nếu phản hồi chứa nội dung file hệ thống, có lỗi; nếu chỉ báo &quot;không tìm thấy&quot;, kiểm tra thêm.</li>
+<li>Trường hợp ứng dụng tự nối thêm phần mở rộng (ví dụ <code>include($page.&quot;.html&quot;)</code>), kỹ thuật null-byte (<code>%00</code>) từng được dùng để bỏ phần mở rộng. Kỹ thuật này đã bị vô hiệu hóa trong các phiên bản PHP hiện tại (từ 5.3.4) nhưng vẫn cần kiểm tra trên các hệ thống cũ.</li>
+</ul>
+</li>
+<li><strong>Đọc file cấu hình.</strong> Nếu xác nhận được path traversal, kiểm tra các file cấu hình và log thường gặp theo công nghệ máy chủ (ví dụ <code>web.config</code>, <code>.env</code>, <code>application.properties</code>, <code>httpd.conf</code>). Chỉ đọc để xác nhận mức độ, không sao chép dữ liệu nhạy cảm ra ngoài.</li>
+<li><strong>Upload file.</strong> Kiểm tra:<ul>
+<li>Ứng dụng có kiểm tra phần mở rộng, <code>Content-Type</code> và nội dung thực tế (magic bytes) phía server không? Thử đổi phần mở rộng (<code>.php.jpg</code>, <code>.jsp;.jpg</code>, <code>.svg</code> chứa script).</li>
+<li>Tên file có được đổi (UUID) và loại bỏ ký tự đường dẫn không?</li>
+<li>File tải lên được lưu ở đâu? Có nằm trong thư mục web và có được thực thi không?</li>
+<li>Có giới hạn kích thước và số lượng không?</li>
+<li>Kiểm tra file ảnh được xử lý lại (re-encode) hay không, để tránh metadata và payload nhúng.</li>
+</ul>
+</li>
+<li><strong>Tải xuống (download).</strong> Kiểm tra header <code>Content-Disposition</code> và <code>Content-Type</code> đúng để trình duyệt không hiểu nhầm file là HTML.</li>
+</ol>
+<p>Các đường dẫn cấu hình thường gặp (chỉ dùng để xác định vị trí cần kiểm tra, không dùng để thử ngoài phạm vi):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Máy chủ</th>
+<th>Vị trí thường gặp</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Apache HTTP Server (Linux)</td>
+<td><code>/etc/apache2/apache2.conf</code> (Debian/Ubuntu), <code>/etc/httpd/conf/httpd.conf</code> (RHEL/CentOS/Rocky), <code>/var/log/apache2/</code> hoặc <code>/var/log/httpd/</code></td>
+</tr>
+<tr>
+<td>Nginx</td>
+<td><code>/etc/nginx/nginx.conf</code>, <code>/etc/nginx/conf.d/</code>, <code>/var/log/nginx/</code></td>
+</tr>
+<tr>
+<td>Microsoft IIS</td>
+<td><code>%windir%\System32\inetsrv\config\applicationHost.config</code>, <code>web.config</code> trong thư mục ứng dụng</td>
+</tr>
+<tr>
+<td>Ứng dụng (tổng quát)</td>
+<td><code>.env</code>, file cấu hình trong thư mục gốc hoặc thư mục ẩn, file sao lưu (<code>.bak</code>, <code>.old</code>, <code>~</code>)</td>
+</tr>
+</tbody></table></div>
+<p>Ví dụ tình huống:</p>
+<ul>
+<li>Trang tải tài liệu dùng <code>getFile.aspx?name=report.pdf</code>. Gửi <code>name=..\..\web.config</code> và nhận được nội dung <code>web.config</code> là dấu hiệu path traversal.</li>
+<li>Trang tải ảnh đại diện chỉ kiểm tra đuôi <code>.jpg</code>. Tải lên file có nội dung mã phía server với tên <code>shell.php.jpg</code>; nếu máy chủ phân tích theo đuôi <code>.php</code> và có thể thực thi, đây là lỗi thực thi file tùy ý.</li>
+</ul>
+<h4 id="5-kiem-tra-ma-hoa-du-lieu-nhay-cam">5. Kiểm tra mã hóa dữ liệu nhạy cảm</h4>
+<p><strong>Mô tả:</strong> Lỗi thường gặp: không mã hóa dữ liệu nhạy cảm khi lưu trữ hoặc truyền; dùng thuật toán yếu hoặc đã lỗi thời (MD5, SHA-1, DES, RC4); lưu mật khẩu bằng hàm băm nhanh không có muối (salt); khóa mã hóa lưu chung với dữ liệu; không luân chuyển khóa.</p>
+<p>Phương pháp:</p>
+<ol>
+<li><strong>Xác định dữ liệu nhạy cảm:</strong> mật khẩu, token phiên, số thẻ, số định danh cá nhân, thông tin sức khỏe, khóa API.</li>
+<li><strong>Kiểm tra truyền tải:</strong> dữ liệu nhạy cảm có luôn đi qua HTTPS không? Có cookie thiếu cờ <code>Secure</code>? Có tài nguyên HTTP trên trang HTTPS (mixed content)? Xem mục IV Phần 4 để kiểm tra cấu hình TLS.</li>
+<li><strong>Kiểm tra lưu trữ:</strong><ul>
+<li>Mật khẩu: phải được băm bằng hàm chuyên dụng cho mật khẩu (Argon2id, scrypt, bcrypt hoặc PBKDF2 với số vòng đủ lớn), có muối riêng cho từng người dùng. Không chấp nhận MD5, SHA-1, SHA-256 đơn thuần cho mật khẩu.</li>
+<li>Dữ liệu cần giải mã: mã hóa đối xứng theo chuẩn (AES-GCM) với khóa không được lưu cùng dữ liệu; có cơ chế quay vòng khóa.</li>
+<li>Nếu có quyền xem cơ sở dữ liệu (tài khoản kiểm thử được cấp), kiểm tra kiểu dữ liệu và định dạng băm của cột mật khẩu. Chỉ xem cấu trúc và định dạng, không sao chép dữ liệu thật.</li>
+</ul>
+</li>
+<li><strong>Kiểm tra rò rỉ:</strong> dữ liệu nhạy cảm có xuất hiện trong URL, log, thông báo lỗi, bộ nhớ đệm trình duyệt (<code>Cache-Control</code>), hay mã nguồn phía client không?</li>
+</ol>
+<p>Ví dụ tình huống: một cơ sở dữ liệu lưu mật khẩu băm bằng MD5 không có muối. Khi kẻ tấn công lấy được bảng này, có thể khôi phục phần lớn mật khẩu yếu chỉ trong thời gian ngắn bằng bảng tra cứu và tấn công từ điển, trong khi hàm băm chậm có muối làm việc đó tốn nhiều năm cho cùng tập mật khẩu.</p>
+<h4 id="6-kiem-tra-phan-quyen-truy-cap-cua-nguoi-dung">6. Kiểm tra phân quyền truy cập của người dùng</h4>
+<p><strong>Mô tả:</strong> Lỗi phân quyền là nhóm lỗi có tác động lớn nhất trong thực tế (OWASP Top 10 xếp đầu danh sách, Broken Access Control). Thường gặp: kiểm tra quyền chỉ ở giao diện mà không kiểm tra ở API; chức năng quản trị không được bảo vệ; quyền được xác định theo tham số do client gửi lên.</p>
+<p>Phân loại:</p>
+<ul>
+<li><strong>Phân quyền dọc (vertical):</strong> người dùng có quyền thấp truy cập được chức năng của quyền cao (ví dụ người dùng thường vào trang quản trị).</li>
+<li><strong>Phân quyền ngang (horizontal):</strong> người dùng cùng quyền truy cập được dữ liệu của người dùng khác (ví dụ xem đơn hàng của người khác).</li>
+<li><strong>IDOR / BOLA (Insecure Direct Object Reference / Broken Object Level Authorization):</strong> thay đổi định danh đối tượng (ID trong URL, body, header) để truy cập đối tượng không thuộc về mình.</li>
+</ul>
+<p>Phương pháp:</p>
+<ol>
+<li><strong>Chuẩn bị ít nhất hai tài khoản</strong> cùng quyền (A và B) và một tài khoản có quyền cao hơn (nếu có).</li>
+<li><strong>Thu thập yêu cầu của tài khoản có quyền cao</strong> (ví dụ thao tác quản trị), rồi gửi lại yêu cầu đó bằng tài khoản thấp hơn (dùng Repeater hoặc công cụ tương đương). Nếu thành công, có lỗi phân quyền dọc.</li>
+<li><strong>Thử đổi ID:</strong> với yêu cầu của A chứa ID của A, thay bằng ID của B. Nếu lấy được dữ liệu của B, có lỗi IDOR/BOLA. Thử cả ID tuần tự, UUID (nếu có rò rỉ UUID ở đâu đó), và ID trong body/JSON.</li>
+<li><strong>Kiểm tra truy cập chưa xác thực:</strong> gửi yêu cầu không có cookie/token; nếu vẫn trả dữ liệu, có lỗi.</li>
+<li><strong>Tìm tham số quyết định quyền</strong> trong yêu cầu: <code>role=user</code>, <code>isAdmin=false</code>, <code>access=read</code>, <code>edit=false</code>. Thử đổi giá trị. Đây là dạng <strong>mass assignment</strong> khi máy chủ nhận đối tượng từ client và lưu trực tiếp các trường không được phép.</li>
+<li><strong>Kiểm tra API.</strong> Với API (REST, GraphQL), áp dụng cùng quy trình cho từng endpoint và từng phương thức (GET, PUT, PATCH, DELETE). Với GraphQL, kiểm tra các truy vấn và mutation không được bảo vệ, và cơ chế introspection.</li>
+<li><strong>Kiểm tra URL ẩn.</strong> Đoán các đường dẫn quản trị (<code>/admin</code>, <code>/api/internal</code>, <code>/actuator</code>) và xem có bị chặn phía máy chủ không; không chỉ dựa vào việc liên kết bị ẩn trên giao diện.</li>
+</ol>
+<p>Ví dụ tình huống:</p>
+<ul>
+<li><code>GET /api/orders/1045</code> trả về đơn hàng của người dùng A. Khi đăng nhập bằng B và gửi <code>GET /api/orders/1045</code>, nếu vẫn trả đơn hàng của A thì có lỗi IDOR.</li>
+<li><code>GET /app/getappInfo</code> yêu cầu đăng nhập. <code>GET /app/admin_getappInfo</code> cũng yêu cầu đăng nhập nhưng chỉ kiểm tra &quot;đã đăng nhập&quot; mà không kiểm tra quyền quản trị. Người dùng thường truy cập được là lỗ hổng phân quyền dọc.</li>
+</ul>
+<h4 id="7-kiem-tra-liet-ke-nguoi-dung-user-enumeration">7. Kiểm tra liệt kê người dùng (User enumeration)</h4>
+<p><strong>Mô tả:</strong> Ứng dụng phản hồi khác nhau giữa &quot;tài khoản không tồn tại&quot; và &quot;sai mật khẩu&quot;, hoặc khác nhau về thời gian phản hồi, mã HTTP, chuyển hướng hay nội dung. Kẻ tấn công dùng điều này để xác định danh sách tài khoản hợp lệ trước khi tấn công mật khẩu.</p>
+<p>Phương pháp:</p>
+<ul>
+<li>Kiểm tra các điểm vào có tên đăng nhập hoặc email: đăng nhập, đăng ký, quên mật khẩu, kiểm tra tên hiển thị, xác minh OTP.</li>
+<li>Với mỗi điểm, thử một tên hợp lệ và một tên không hợp lệ; so sánh: nội dung thông báo, mã HTTP, thời gian phản hồi (đo nhiều lần), header <code>Location</code>, cookie được đặt, và thay đổi trong giao diện.</li>
+<li>Kiểm tra các chức năng phụ có thể rò rỉ thông tin: tìm kiếm người dùng, đăng ký (thông báo &quot;email đã tồn tại&quot;), hồ sơ công khai.</li>
+</ul>
+<p>Khắc phục tham khảo: thông báo chung (&quot;thông tin đăng nhập không đúng&quot;), thời gian phản hồi đồng đều, giới hạn tốc độ thử nhiều lần.</p>
+<h4 id="8-kiem-tra-quan-ly-phien-session-management">8. Kiểm tra quản lý phiên (Session management)</h4>
+<p><strong>Mô tả:</strong> Session fixation xảy ra khi ứng dụng không cấp phiên mới sau khi đăng nhập, cho phép kẻ tấn công đặt trước một phiên mà nạn nhân sẽ dùng để đăng nhập.</p>
+<p>Phương pháp:</p>
+<ol>
+<li><strong>Session fixation:</strong> ghi lại giá trị cookie phiên trước khi đăng nhập, sau đó đăng nhập và so sánh. Nếu giá trị không đổi (hoặc phiên cũ vẫn hợp lệ sau đăng nhập), có lỗi.</li>
+<li><strong>Đánh giá độ ngẫu nhiên:</strong> thu thập nhiều giá trị phiên và kiểm tra có dự đoán được không (tăng dần, theo thời gian, theo định danh người dùng).</li>
+<li><strong>Cờ cookie:</strong> <code>Secure</code>, <code>HttpOnly</code>, <code>SameSite</code>, thời hạn (<code>Expires</code>/<code>Max-Age</code>), phạm vi (<code>Path</code>, <code>Domain</code>).</li>
+<li><strong>Đăng xuất và hết hạn:</strong> sau khi đăng xuất, phiên cũ có bị vô hiệu hóa phía máy chủ không? Thử dùng lại cookie cũ. Thời gian không hoạt động có dẫn đến hết hạn không?</li>
+<li><strong>Token JWT (nếu có):</strong> kiểm tra chữ ký có được xác minh không (thử thuật toán <code>none</code>, đổi thuật toán bất đối xứng sang đối xứng); kiểm tra <code>exp</code>, <code>aud</code>, <code>iss</code>; kiểm tra có lưu trữ token ở <code>localStorage</code> (dễ bị XSS đọc) hay cookie <code>HttpOnly</code>; kiểm tra có cơ chế thu hồi token không.</li>
+<li><strong>Đăng nhập đồng thời và đổi mật khẩu:</strong> sau khi đổi mật khẩu, các phiên khác có bị hủy không?</li>
+</ol>
+<h4 id="9-kiem-tra-loi-lien-quan-den-chuyen-huong-open-redirect">9. Kiểm tra lỗi liên quan đến chuyển hướng (Open redirect)</h4>
+<p><strong>Mô tả:</strong> Ứng dụng chuyển hướng người dùng đến địa chỉ lấy từ tham số (ví dụ <code>returnUrl</code>, <code>next</code>, <code>redirect</code>) mà không kiểm tra đích. Kẻ tấn công dùng liên kết của trang tin cậy để đưa người dùng đến trang lừa đảo. Lỗi này cũng có thể dùng để vượt qua cơ chế kiểm tra trong chuỗi xác thực (ví dụ OAuth redirect_uri) hoặc kết hợp với SSRF.</p>
+<p>Phương pháp:</p>
+<ol>
+<li>Tìm các tham số có giá trị là URL hoặc đường dẫn: <code>url</code>, <code>next</code>, <code>return</code>, <code>redirect</code>, <code>callback</code>, <code>target</code>, <code>continue</code>.</li>
+<li>Thử: URL tuyệt đối ngoài domain (<code>https://example.org</code>), URL dạng <code>//example.org</code>, <code>\\example.org</code>, <code>https:example.org</code>, <code>example.org@trusted.com</code> (đối chiếu với cách trình duyệt và máy chủ phân tích), và URL có tên miền chứa tên miền tin cậy (<code>trusted.com.evil.net</code>).</li>
+<li>Kiểm tra mã nguồn (nếu có) để xác định cơ chế kiểm tra: danh sách trắng (allowlist) đường dẫn tương đối là an toàn nhất.</li>
+<li>Với OAuth/OIDC, kiểm tra <code>redirect_uri</code> có so khớp chính xác với danh sách đã đăng ký không.</li>
+</ol>
+<p>Ví dụ tình huống: <code>https://www.example.com/redirect.jsp?url=evil.com</code> chuyển người dùng đến trang ngoài. Trong chuỗi xác thực, <code>boring.jsp?fwd=admin.jsp</code> có thể làm trang chuyển tiếp đến chức năng quản trị mà lẽ ra không được truy cập qua đường này.</p>
+<h4 id="10-kiem-tra-chinh-sach-mat-khau-va-xac-thuc">10. Kiểm tra chính sách mật khẩu và xác thực</h4>
+<p><strong>Mô tả:</strong> Mật khẩu yếu, không có cơ chế chống thử nhiều lần và thiếu xác thực đa yếu tố làm tăng nguy cơ chiếm tài khoản.</p>
+<p>Tham chiếu hiện hành: NIST SP 800-63B (Digital Identity Guidelines) và OWASP Authentication Cheat Sheet.</p>
+<p>Phương pháp:</p>
+<ol>
+<li><strong>Độ dài và ký tự.</strong> Theo NIST, mật khẩu tối thiểu 8 ký tự, cho phép ít nhất 64 ký tự và mọi ký tự in được. Không bắt buộc đổi định kỳ và không bắt buộc quy tắc thành phần (chữ hoa, số, ký tự đặc biệt) trừ khi có lý do cụ thể. Kiểm tra các quy tắc này bằng cách thử mật khẩu có độ dài ngắn, chỉ có số, trùng tên đăng nhập.</li>
+<li><strong>Mật khẩu bị rò rỉ.</strong> Ứng dụng có kiểm tra mật khẩu với danh sách mật khẩu đã bị lộ (ví dụ dịch vụ kiểm tra theo tiền tố băm) không? Thử một mật khẩu nằm trong danh sách phổ biến.</li>
+<li><strong>Giới hạn thử nhiều lần.</strong> Thử đăng nhập sai liên tiếp để xem có khóa tài khoản tạm thời, tăng thời gian chờ, hoặc captcha không. Kiểm tra có giới hạn theo IP, theo tài khoản và có bị vượt qua bằng cách đổi header <code>X-Forwarded-For</code> không.</li>
+<li><strong>Xác thực đa yếu tố (MFA).</strong> Có bắt buộc MFA cho tài khoản quản trị và thao tác nhạy cảm không? Thử bỏ qua bước MFA bằng cách truy cập trực tiếp đến URL của bước sau. Kiểm tra mã OTP có giới hạn số lần và hết hạn không.</li>
+<li><strong>Khôi phục mật khẩu.</strong> Liên kết đặt lại có ngẫu nhiên, hết hạn, dùng một lần không? Có bị lộ trong header <code>Referer</code> khi trang tải tài nguyên bên ngoài không?</li>
+<li><strong>Lưu trữ.</strong> Xem mục 5 ở trên về cách băm mật khẩu.</li>
+</ol>
+<p>Ghi chú: passkey và đăng nhập SSO là phương thức xác thực hiện đại; khi ứng dụng dùng các phương thức này, kiểm tra cấu hình và giao thức (OAuth 2.0/OIDC, SAML) thay vì chính sách mật khẩu.</p>
+<h4 id="11-kiem-tra-api-rest-graphql">11. Kiểm tra API (REST, GraphQL)</h4>
+<p><strong>Mô tả:</strong> Ứng dụng hiện đại thường tách giao diện và API. Nhiều lỗi nằm ở API vì giao diện chỉ che giấu chức năng, không kiểm soát quyền. Tham chiếu: OWASP API Security Top 10.</p>
+<p>Phương pháp:</p>
+<ol>
+<li>Thu thập danh sách endpoint từ tài liệu (OpenAPI/Swagger, GraphQL schema), từ mã JavaScript và từ traffic qua proxy.</li>
+<li>Với mỗi endpoint: kiểm tra xác thực (có yêu cầu token không), phân quyền (mục 6), giới hạn dữ liệu trả về (có trả thừa trường nhạy cảm không), và giới hạn tốc độ (rate limit).</li>
+<li>Kiểm tra phiên bản API cũ (<code>/v1/</code>, <code>/v2/</code>, <code>/internal/</code>) có còn hoạt động và thiếu kiểm soát không.</li>
+<li>GraphQL: kiểm tra introspection có bật trong môi trường sản xuất không; kiểm tra độ sâu và độ phức tạp truy vấn có giới hạn không; kiểm tra truy vấn lồng gây tiêu tốn tài nguyên.</li>
+<li>Kiểm tra kiểu dữ liệu: gửi mảng, đối tượng, số âm, số rất lớn, chuỗi rất dài ở các trường JSON.</li>
+</ol>
+<h4 id="12-kiem-tra-ssrf-server-side-request-forgery">12. Kiểm tra SSRF (Server-Side Request Forgery)</h4>
+<p><strong>Mô tả:</strong> Ứng dụng nhận URL từ người dùng rồi máy chủ gửi yêu cầu tới URL đó (tải ảnh từ URL, xem trước liên kết, webhook, nhập dữ liệu từ URL). Kẻ tấn công có thể buộc máy chủ truy cập dịch vụ nội bộ hoặc địa chỉ metadata của nền tảng đám mây.</p>
+<p>Phương pháp:</p>
+<ol>
+<li>Tìm các tính năng nhận URL: tải ảnh đại diện, nhập tệp từ liên kết, webhook, tích hợp bên thứ ba.</li>
+<li>Chỉ dùng máy chủ kiểm thử được kiểm soát (ví dụ một địa chỉ có log truy cập) để xác nhận máy chủ có gửi yêu cầu ra ngoài không.</li>
+<li>Kiểm tra chặn địa chỉ nội bộ: thử <code>localhost</code>, <code>127.0.0.1</code>, dải địa chỉ riêng (10.x, 172.16–31.x, 192.168.x), địa chỉ IPv6 loopback, và các biến thể mã hóa (số nguyên, thập lục phân).</li>
+<li>Kiểm tra chuyển hướng: máy chủ có theo chuyển hướng (302) tới địa chỉ nội bộ không.</li>
+<li>Với môi trường đám mây, kiểm tra endpoint metadata có được bảo vệ (yêu cầu token, IMDSv2 trên AWS) — chỉ xác nhận cấu hình, không lấy dữ liệu xác thực.</li>
+</ol>
+<h4 id="13-kiem-tra-cau-hinh-cors-va-header-bao-mat">13. Kiểm tra cấu hình, CORS và header bảo mật</h4>
+<ul>
+<li><strong>CORS:</strong> gửi yêu cầu với <code>Origin: https://evil.example</code> và xem <code>Access-Control-Allow-Origin</code> có phản chiếu lại origin không; có kết hợp <code>Access-Control-Allow-Credentials: true</code> không. Đây là cấu hình nguy hiểm.</li>
+<li><strong>Header bảo mật:</strong> <code>Strict-Transport-Security</code>, <code>Content-Security-Policy</code>, <code>X-Content-Type-Options: nosniff</code>, <code>Referrer-Policy</code>, <code>Permissions-Policy</code>, <code>Cross-Origin-Opener-Policy</code>. Thiếu hoặc cấu hình yếu cần ghi nhận.</li>
+<li><strong>Thông tin rò rỉ:</strong> header <code>Server</code>, <code>X-Powered-By</code> lộ phiên bản; trang lỗi chi tiết (stack trace); trang debug, actuator, phpinfo còn bật; file sao lưu và thư mục <code>.git</code> bị truy cập được.</li>
+<li><strong>Phương thức HTTP:</strong> kiểm tra <code>OPTIONS</code>/<code>TRACE</code> và các phương thức không cần thiết.</li>
+</ul>
+<h4 id="14-kiem-tra-giai-tuan-tu-hoa-va-xu-ly-du-lieu-dau-vao-co-cau-truc">14. Kiểm tra giải tuần tự hóa và xử lý dữ liệu đầu vào có cấu trúc</h4>
+<ul>
+<li>Với dữ liệu tuần tự hóa (Java serialization, PHP <code>unserialize</code>, .NET <code>BinaryFormatter</code>, YAML không an toàn), kiểm tra ứng dụng có giải tuần tự hóa dữ liệu từ client không. Đây là lỗi nghiêm trọng, có thể dẫn đến thực thi mã từ xa. Chỉ xác nhận bằng dấu hiệu không gây tác động (ví dụ thay đổi định dạng gây lỗi có kiểm soát, rà soát mã nguồn và thư viện đang dùng).</li>
+<li>Với XML, kiểm tra XXE (thực thể ngoài) và chèn DTD; tắt xử lý thực thể ngoài trong cấu hình trình phân tích là biện pháp khắc phục.</li>
+<li>Kiểm tra ngoại lệ không được xử lý đúng cách làm lộ hoặc bỏ qua kiểm tra bảo mật (ví dụ lỗi trong kiểm tra quyền khiến chức năng vẫn chạy).</li>
+</ul>
+<h4 id="15-kiem-tra-thanh-phan-ben-thu-ba-va-thu-vien-loi-thoi">15. Kiểm tra thành phần bên thứ ba và thư viện lỗi thời</h4>
+<ul>
+<li>Lập danh sách thư viện và phiên bản từ file quản lý phụ thuộc (<code>package.json</code>, <code>pom.xml</code>, <code>requirements.txt</code>, <code>composer.json</code>, <code>packages.config</code>) hoặc từ mã nguồn trang (tệp JavaScript có đánh dấu phiên bản).</li>
+<li>Đối chiếu với cơ sở dữ liệu lỗ hổng: NVD (<a href="https://nvd.nist.gov">nvd.nist.gov</a>), GitHub Advisory Database, OSV (osv.dev).</li>
+<li>Ưu tiên các thành phần có lỗ hổng đã biết và đang được khai thác (KEV của CISA: <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">cisa.gov/known-exploited-vulnerabilities-catalog</a>).</li>
+<li>Kiểm tra quy trình cập nhật và việc khóa phiên bản, cùng nguồn tải thư viện (registry chính thức, có kiểm tra toàn vẹn).</li>
+</ul>
+<h2 id="phan-3-kiem-tra-an-toan-thong-tin-ma-nguon-ung-dung-web">PHẦN 3: KIỂM TRA AN TOÀN THÔNG TIN MÃ NGUỒN ỨNG DỤNG WEB</h2>
+<p>Một ứng dụng có thể có hàng trăm nghìn dòng mã, và thời gian rà soát thường giới hạn trong vài ngày. Vì vậy mục tiêu là tìm được nhiều lỗi có khả năng nhất trong thời gian đó, bằng cách tập trung vào các điểm vào và điểm cuối nguy hiểm, thay vì đọc toàn bộ mã.</p>
+<h3 id="i-khai-niem-2">I. Khái niệm</h3>
+<h4 id="1-diem-cuoi-ung-dung-sink">1. Điểm cuối ứng dụng (Sink)</h4>
+<p>Điểm cuối là vị trí trong mã mà ứng dụng tương tác với hệ thống bên ngoài thông qua một API có thể bị lạm dụng. Các loại tương tác chính:</p>
+<ul>
+<li><strong>Hệ thống file:</strong> đọc, ghi, xóa, đổi tên, include file.</li>
+<li><strong>Thực thi lệnh hệ điều hành:</strong> gọi tiến trình con, shell.</li>
+<li><strong>Mạng:</strong> gửi request HTTP ra ngoài, socket.</li>
+<li><strong>Cơ sở dữ liệu:</strong> thực thi truy vấn SQL hoặc truy vấn NoSQL.</li>
+<li><strong>Thực thi mã động:</strong> <code>eval</code>, tải class động, giải tuần tự hóa.</li>
+<li><strong>Chuyển hướng và xuất HTML:</strong> redirect, ghi HTML/JavaScript ra trình duyệt.</li>
+</ul>
+<p>Mỗi ngôn ngữ và framework có các API riêng cho từng loại.</p>
+<h4 id="2-trace">2. Trace</h4>
+<p>Trace là quá trình theo dõi dữ liệu từ điểm vào đến điểm cuối: dữ liệu được gán cho biến nào, đi qua hàm nào, có bị biến đổi hoặc lọc không. Một đường đi có thể rẽ nhánh (if/switch), đi qua nhiều file (include, import, dependency injection), hoặc đi qua nhiều lớp (controller → service → repository). Một điểm vào có thể dẫn đến nhiều điểm cuối và ngược lại.</p>
+<figure class="shot"><a class="zoom" href="assets/img/image024.png" target="_blank" rel="noopener"><img src="assets/img/image024.png" alt="Lược đồ từ điểm vào đến điểm cuối" loading="lazy"></a></figure>
+<p class="caption">Hình 10: Lược đồ từ điểm vào (entry point) tới điểm cuối (sink)</p>
+<h3 id="ii-phuong-phap-danh-gia-an-toan-thong-tin-ma-nguon">II. Phương pháp đánh giá an toàn thông tin mã nguồn</h3>
+<p>Quy trình gồm bốn bước:</p>
+<ol>
+<li>Tìm tất cả điểm vào của ứng dụng.</li>
+<li>Trace từ mỗi điểm vào đến điểm cuối; ghi nhận mọi hàm lọc (filter, sanitizer, validator) trên đường đi.</li>
+<li>Dự đoán khả năng mắc lỗi dựa trên loại điểm cuối và mức độ lọc.</li>
+<li>Kiểm tra lại khả năng mắc lỗi bằng kiểm thử động (Phần 2) hoặc bằng cách phân tích sâu hơn.</li>
+</ol>
+<p>Có thể dùng công cụ phân tích tĩnh (SAST) như Semgrep, CodeQL hoặc SonarQube để tự động hóa bước 1 và một phần bước 2–3, sau đó kiểm chứng thủ công kết quả. Công cụ phân tích tĩnh cho nhiều cảnh báo sai; không nên coi kết quả công cụ là kết luận cuối cùng.</p>
+<h4 id="1-tim-kiem-diem-vao-ung-dung">1. Tìm kiếm điểm vào ứng dụng</h4>
+<p>Điểm vào trong mã nguồn là nơi mã nhận dữ liệu từ người dùng hoặc từ hệ thống bên ngoài (request, header, cookie, file upload, message queue, webhook). Cách tìm phụ thuộc vào ngôn ngữ:</p>
+<ul>
+<li>Tìm kiếm mẫu (pattern search) theo API nhận dữ liệu của từng framework.</li>
+<li>Rà soát các lớp controller/route/handler: đây là nơi thường gom các điểm vào.</li>
+<li>Tìm dữ liệu đến từ nguồn khác: đọc file cấu hình do người dùng sửa, đọc biến môi trường, dữ liệu từ cơ sở dữ liệu do người dùng nhập trước đó (second-order injection).</li>
+</ul>
+<p>Tài liệu này tập trung vào ba nhóm ngôn ngữ phổ biến: Java, ASP.NET (C#) và PHP. Danh sách API dưới đây là các API thường gặp, không phải danh sách đầy đủ; cần đối chiếu với phiên bản framework đang dùng.</p>
+<p><strong>A. Java (Servlet / Jakarta EE)</strong></p>
+<p>Ứng dụng Java nhận dữ liệu từ <code>HttpServletRequest</code> (<code>javax.servlet</code> ở các phiên bản cũ; <code>jakarta.servlet</code> từ Jakarta EE 9 trở lên). Với Spring MVC, dữ liệu thường đến qua annotation như <code>@RequestParam</code>, <code>@PathVariable</code>, <code>@RequestBody</code>, <code>@RequestHeader</code>, <code>@CookieValue</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>API</th>
+<th>Mô tả</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>getParameter</code>, <code>getParameterValues</code>, <code>getParameterMap</code></td>
+<td>Tham số trong query string và form body</td>
+</tr>
+<tr>
+<td><code>getQueryString</code></td>
+<td>Toàn bộ query string</td>
+</tr>
+<tr>
+<td><code>getHeader</code>, <code>getHeaders</code>, <code>getHeaderNames</code></td>
+<td>HTTP header</td>
+</tr>
+<tr>
+<td><code>getRequestURI</code>, <code>getRequestURL</code></td>
+<td>Đường dẫn và URL đầy đủ</td>
+</tr>
+<tr>
+<td><code>getCookies</code></td>
+<td>Cookie</td>
+</tr>
+<tr>
+<td><code>getInputStream</code>, <code>getReader</code></td>
+<td>Body dạng thô; thường dùng cho JSON/XML</td>
+</tr>
+<tr>
+<td><code>getRemoteUser</code>, <code>getUserPrincipal</code></td>
+<td>Thông tin người dùng đã xác thực</td>
+</tr>
+</tbody></table></div>
+<p>Dữ liệu trong session (<code>HttpSession.getAttribute</code>) cũng là điểm vào nếu session chứa dữ liệu do người dùng nhập.</p>
+<p><strong>B. ASP.NET</strong></p>
+<p>Với .NET Framework (System.Web), dữ liệu đến qua <code>System.Web.HttpRequest</code>. Với ASP.NET Core, dùng <code>HttpRequest</code> trong <code>Microsoft.AspNetCore.Http</code>, với các thuộc tính tương đương.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>API (.NET Framework)</th>
+<th>API (ASP.NET Core)</th>
+<th>Mô tả</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Params</code>, <code>Item</code></td>
+<td><code>Request.Query</code>, <code>Request.Form</code>, <code>Request.RouteValues</code></td>
+<td>Tham số tổng hợp</td>
+</tr>
+<tr>
+<td><code>Form</code></td>
+<td><code>Request.Form</code></td>
+<td>Dữ liệu form</td>
+</tr>
+<tr>
+<td><code>QueryString</code></td>
+<td><code>Request.Query</code></td>
+<td>Query string</td>
+</tr>
+<tr>
+<td><code>Headers</code></td>
+<td><code>Request.Headers</code></td>
+<td>HTTP header</td>
+</tr>
+<tr>
+<td><code>Url</code>, <code>RawUrl</code></td>
+<td><code>Request.Path</code>, <code>Request.QueryString</code></td>
+<td>URL</td>
+</tr>
+<tr>
+<td><code>UrlReferrer</code></td>
+<td><code>Request.Headers[&quot;Referer&quot;]</code></td>
+<td>Referer</td>
+</tr>
+<tr>
+<td><code>Cookies</code></td>
+<td><code>Request.Cookies</code></td>
+<td>Cookie</td>
+</tr>
+<tr>
+<td><code>Files</code></td>
+<td><code>Request.Form.Files</code></td>
+<td>File upload</td>
+</tr>
+<tr>
+<td><code>InputStream</code>, <code>BinaryRead</code></td>
+<td><code>Request.Body</code></td>
+<td>Body dạng thô</td>
+</tr>
+<tr>
+<td><code>HttpMethod</code></td>
+<td><code>Request.Method</code></td>
+<td>Phương thức HTTP</td>
+</tr>
+<tr>
+<td><code>UserAgent</code>, <code>UserLanguages</code></td>
+<td><code>Request.Headers[&quot;User-Agent&quot;]</code>, <code>Request.Headers[&quot;Accept-Language&quot;]</code></td>
+<td>Header trình duyệt</td>
+</tr>
+</tbody></table></div>
+<p><strong>C. PHP</strong></p>
+<p>PHP đưa dữ liệu người dùng vào các siêu biến (superglobal):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Biến</th>
+<th>Mô tả</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>$_GET</code></td>
+<td>Tham số query string. Ví dụ <code>search.php?query=foo</code> đọc bằng <code>$_GET[&#39;query&#39;]</code></td>
+</tr>
+<tr>
+<td><code>$_POST</code></td>
+<td>Tham số trong body dạng form</td>
+</tr>
+<tr>
+<td><code>$_COOKIE</code></td>
+<td>Cookie</td>
+</tr>
+<tr>
+<td><code>$_REQUEST</code></td>
+<td>Gộp <code>$_GET</code>, <code>$_POST</code>, <code>$_COOKIE</code> (tránh dùng vì không rõ nguồn)</td>
+</tr>
+<tr>
+<td><code>$_FILES</code></td>
+<td>File upload</td>
+</tr>
+<tr>
+<td><code>$_SERVER[&#39;REQUEST_METHOD&#39;]</code>, <code>$_SERVER[&#39;QUERY_STRING&#39;]</code>, <code>$_SERVER[&#39;REQUEST_URI&#39;]</code></td>
+<td>Thông tin request</td>
+</tr>
+<tr>
+<td><code>$_SERVER[&#39;HTTP_*&#39;]</code></td>
+<td>HTTP header (ví dụ <code>HTTP_REFERER</code>, <code>HTTP_USER_AGENT</code>, <code>HTTP_HOST</code>)</td>
+</tr>
+<tr>
+<td><code>$_SERVER[&#39;PHP_SELF&#39;]</code></td>
+<td>Tên script đang chạy (có thể bị thao túng qua đường dẫn)</td>
+</tr>
+</tbody></table></div>
+<p>Biến <code>$_SESSION</code> không phải điểm vào trực tiếp nhưng có thể chứa dữ liệu do người dùng gửi lên từ trước, và được dùng lại ở nơi khác:</p>
+<div class="codeblock"><button type="button" class="copy">Sao chép</button><pre><code class="language-php">$_SESSION[&#39;MyName&#39;] = $_GET[&#39;username&#39;];   // lưu
+echo &quot;Welcome &quot; . $_SESSION[&#39;MyName&#39;];      // dùng lại, không được mã hóa
+</code></pre></div>
+<p>Các biến <code>$HTTP_GET_VARS</code>, <code>$HTTP_POST_VARS</code>, <code>$HTTP_SESSION_VARS</code> đã bị loại bỏ từ PHP 5.4 và không còn hoạt động trong các phiên bản hiện tại; chỉ cần kiểm tra nếu gặp mã cũ.</p>
+<p><strong>Tìm điểm vào bằng công cụ</strong></p>
+<ul>
+<li>Tìm kiếm trong toàn bộ mã nguồn các mẫu: <code>$_GET</code>, <code>$_POST</code>, <code>$_REQUEST</code>, <code>$_COOKIE</code>, <code>$_SERVER</code>; với Java là <code>getParameter</code>, <code>getHeader</code>; với ASP.NET là <code>Request.</code>.</li>
+<li>Dùng IDE (VS Code, IntelliJ, Visual Studio, Eclipse) hoặc công cụ tìm kiếm như ripgrep/<code>grep</code>.</li>
+<li>Với SAST, dùng bộ luật tương ứng (ví dụ Semgrep registry có luật cho nhiều framework) để liệt kê nguồn dữ liệu (source).</li>
+</ul>
+<p>Lưu ý:</p>
+<ul>
+<li>Một số kết quả nằm trong comment, mã không được gọi, hoặc chỉ là hiển thị đầu ra. Cần mở chi tiết để xác nhận từng điểm vào, rồi loại bỏ các kết quả không thực sự là điểm vào.</li>
+<li>Ghi kết quả vào bảng &quot;Điểm vào ứng dụng trong mã nguồn&quot; (biểu mẫu nội bộ BM06.QTĐG.ATTT.ĐVƯDMN).</li>
+</ul>
+<h4 id="2-trace-tu-diem-vao-ung-dung">2. Trace từ điểm vào ứng dụng</h4>
+<p>Với mỗi điểm vào, trace biến đến khi gặp điểm cuối:</p>
+<ol>
+<li>Xác định dòng và file chứa điểm vào, ví dụ <code>$user = $_GET[&#39;username&#39;];</code> ở dòng 5 của <code>login.php</code>.</li>
+<li>Tiếp tục trace biến <code>$user</code> đến nơi nó được dùng: <code>$qry = &quot;SELECT * FROM users WHERE user=&#39;$user&#39; AND password=&#39;$pass&#39;&quot;;</code>.</li>
+<li>Biến <code>$qry</code> được truyền vào <code>mysqli_query($conn, $qry)</code> — đây là điểm cuối (SQL).</li>
+<li>Kiểm tra xem có nhánh rẽ nào làm thay đổi đường đi không.</li>
+</ol>
+<p>Lưu ý khi trace:</p>
+<ul>
+<li><strong>Biến đi đến điểm cuối:</strong> không dừng ngay. Cần kiểm tra xem biến có được dùng lại ở điểm vào hoặc điểm cuối khác không.</li>
+<li><strong>Rẽ nhánh (if/else, switch, match):</strong> dữ liệu có thể đi theo nhiều nhánh; phải trace cả hai (hoặc tất cả) nhánh.</li>
+<li><strong>Gọi file khác (include, require, import, using):</strong> phải mở file đó và tiếp tục trace.</li>
+<li><strong>Dependency injection và annotation:</strong> với framework, dữ liệu có thể đi qua lớp service được tiêm; cần theo đúng đối tượng được tiêm.</li>
+</ul>
+<p>Trace có thể làm thủ công (tìm kiếm theo tên biến) hoặc bán tự động bằng script tìm kiếm đơn giản hoặc công cụ taint analysis (Semgrep taint mode, CodeQL data flow).</p>
+<p>Hàm lọc (sanitizer) trên đường đi cần được ghi lại:</p>
+<div class="codeblock"><button type="button" class="copy">Sao chép</button><pre><code class="language-php">$user = mysqli_real_escape_string($conn, $_GET[&#39;username&#39;]);
+</code></pre></div>
+<p>Hàm này chỉ thoát ký tự cho ngữ cảnh chuỗi trong SQL; không bảo vệ khi giá trị đặt vào vị trí không có dấu nháy (ví dụ <code>ORDER BY</code>), và không phải biện pháp đúng bằng truy vấn tham số hóa. Khi gặp hàm lọc, cần ghi rõ: hàm gì, mục đích (chống lỗi nào), cách hoạt động, và có triệt để không.</p>
+<p>Với mỗi điểm vào, cập nhật vào bảng &quot;Điểm vào ứng dụng trong mã nguồn&quot; (BM06): các điểm cuối (có thể là một, nhiều hoặc không có), hàm lọc đã dùng, và ghi chú nếu việc lọc chưa đầy đủ.</p>
+<h4 id="3-phan-tich-diem-cuoi-du-doan-kha-nang-mac-loi">3. Phân tích điểm cuối, dự đoán khả năng mắc lỗi</h4>
+<p>Dựa trên loại điểm cuối:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Loại tương tác</th>
+<th>Lỗi cần dự đoán</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Hệ thống file</td>
+<td>Path traversal, LFI/RFI, ghi file tùy ý, upload file độc hại</td>
+</tr>
+<tr>
+<td>Cơ sở dữ liệu</td>
+<td>SQL injection, NoSQL injection</td>
+</tr>
+<tr>
+<td>Thực thi mã/lệnh</td>
+<td>Command injection, code injection, deserialization</td>
+</tr>
+<tr>
+<td>Chuyển hướng (redirect)</td>
+<td>Open redirect</td>
+</tr>
+<tr>
+<td>Mạng</td>
+<td>SSRF</td>
+</tr>
+<tr>
+<td>Xuất HTML/JavaScript</td>
+<td>XSS</td>
+</tr>
+<tr>
+<td>XML/YAML parser</td>
+<td>XXE, billion laughs</td>
+</tr>
+</tbody></table></div>
+<p>Nếu dữ liệu từ điểm vào đến điểm cuối mà không qua hàm lọc phù hợp với ngữ cảnh, điểm đó có khả năng mắc lỗi. Ghi kết quả dự đoán vào bảng BM06 (cột khả năng mắc lỗi).</p>
+<h4 id="4-kiem-tra-kha-nang-mac-loi-2">4. Kiểm tra khả năng mắc lỗi</h4>
+<p>Kiểm chứng dự đoán bằng một trong hai cách:</p>
+<ul>
+<li><strong>Kiểm thử động</strong> (Phần 2): gửi payload vào điểm vào đã xác định, dùng thông tin từ mã nguồn để chọn payload đúng ngữ cảnh.</li>
+<li><strong>Phân tích sâu mã nguồn:</strong> từ điểm vào đến điểm cuối, xác nhận không có hàm lọc hoặc hàm lọc không đủ.</li>
+</ul>
+<p>Cách phân tích phụ thuộc ngôn ngữ, nhưng nguyên tắc chung là: nếu dữ liệu không đáng tin đi vào điểm cuối nguy hiểm mà không được tham số hóa, mã hóa theo ngữ cảnh, hoặc kiểm tra theo danh sách trắng, thì có lỗi.</p>
+<h5>4.1. Cross-site scripting</h5>
+<p>Ví dụ: đưa dữ liệu người dùng vào HTML bằng cách nối chuỗi.</p>
+<div class="codeblock"><button type="button" class="copy">Sao chép</button><pre><code class="language-csharp">// Mã dễ bị XSS (ASP.NET .NET Framework)
+string link = &quot;&lt;a href=&quot; + HttpUtility.UrlDecode(Request.QueryString[&quot;refURL&quot;])
+            + &quot;&amp;SiteID=&quot; + SiteId + &quot;&amp;Path=&quot; + HttpUtility.UrlEncode(Request.QueryString[&quot;Path&quot;]) + &quot;&lt;/a&gt;&quot;;
+objCell.InnerHtml = link;
+</code></pre></div>
+<p>Giá trị <code>refURL</code> được đưa trực tiếp vào thuộc tính <code>href</code> và <code>InnerHtml</code> mà không mã hóa, nên có thể chèn <code>javascript:</code> hoặc thẻ mới. Khắc phục: không nối HTML bằng chuỗi; dùng API tạo phần tử (<code>TextContent</code> thay cho <code>InnerHtml</code>), mã hóa theo ngữ cảnh, và kiểm tra URL bằng danh sách trắng.</p>
+<p>Ví dụ thứ hai: dữ liệu người dùng đặt vào thẻ <code>&lt;title&gt;</code> mà không kiểm tra loại dữ liệu hoặc mã hóa. Lỗi này nhỏ nhưng vẫn cần ghi nhận nếu ngữ cảnh là HTML.</p>
+<p>Phát hiện XSS bằng fuzzing rất hiệu quả: gửi chuỗi đánh dấu và kiểm tra xem nó có xuất hiện lại trong HTML không, từ đó xác định ngữ cảnh.</p>
+<h5>4.2. SQL injection</h5>
+<p>Ví dụ: ghép điều kiện truy vấn bằng dữ liệu người dùng.</p>
+<div class="codeblock"><button type="button" class="copy">Sao chép</button><pre><code class="language-csharp">// Mã dễ bị SQL injection
+var sql = new StringBuilder(&quot;SELECT name, accno FROM TblCustomers WHERE &quot; + sqlWhere);
+if (Request.QueryString[&quot;CID&quot;] != null &amp;&amp; Request.QueryString[&quot;PageId&quot;] == &quot;2&quot;)
+{
+    sql.Append(&quot; AND CustomerID = &quot;);
+    sql.Append(Request.QueryString[&quot;CID&quot;]);   // không có dấu nháy, không tham số hóa
+}
+</code></pre></div>
+<p>Khắc phục: dùng tham số hóa (<code>SqlCommand.Parameters.AddWithValue</code> hoặc tốt hơn là <code>Parameters.Add</code> với kiểu dữ liệu rõ ràng), hoặc dùng ORM với truy vấn tham số hóa. Với tên cột/bảng động, dùng danh sách trắng.</p>
+<h5>4.3. Kiểm soát truy cập file (Path traversal)</h5>
+<p>Dấu hiệu: dữ liệu người dùng được nối vào đường dẫn file mà không chuẩn hóa và kiểm tra.</p>
+<div class="codeblock"><button type="button" class="copy">Sao chép</button><pre><code class="language-csharp">// Mã dễ bị path traversal
+public byte[] GetAttachment(HttpRequest request)
+{
+    using var fs = new FileStream(
+        SpreadsheetPath + HttpUtility.UrlDecode(request.QueryString[&quot;AttachName&quot;]),
+        FileMode.Open, FileAccess.Read, FileShare.Read);
+    var buffer = new byte[fs.Length];
+    fs.Read(buffer, 0, (int)fs.Length);
+    return buffer;
+}
+</code></pre></div>
+<p>Tên file <code>..\..\web.config</code> sẽ thoát khỏi <code>SpreadsheetPath</code>. Khắc phục: lấy tên file cơ sở (<code>Path.GetFileName</code>), kết hợp với thư mục gốc, chuẩn hóa đường dẫn đầy đủ (<code>Path.GetFullPath</code>) và kiểm tra kết quả vẫn nằm trong thư mục cho phép. Hoặc dùng định danh do server cấp thay cho tên file.</p>
+<h5>4.4. Chuyển hướng người dùng (Open redirect)</h5>
+<div class="codeblock"><button type="button" class="copy">Sao chép</button><pre><code class="language-csharp">// Mã dễ bị open redirect
+private void HandleCancel()
+{
+    Response.Redirect(HttpUtility.UrlDecode(Request.QueryString[&quot;refURL&quot;])
+        + &quot;&amp;SiteCode=&quot; + Request.QueryString[&quot;SiteCode&quot;]
+        + &quot;&amp;UserId=&quot; + Request.QueryString[&quot;UserId&quot;]);
+}
+</code></pre></div>
+<p>Khắc phục: chỉ cho phép đường dẫn tương đối nội bộ (ví dụ kiểm tra <code>Url.IsLocalUrl</code>), hoặc danh sách trắng các đích được phép.</p>
+<h5>4.5. OS command injection</h5>
+<div class="codeblock"><button type="button" class="copy">Sao chép</button><pre><code class="language-c">/* Mã dễ bị command injection (C, Unix) */
+void send_mail(const char *message, const char *addr) {
+    char cmd[4096];
+    snprintf(cmd, sizeof cmd, &quot;echo &#39;%s&#39; | sendmail %s&quot;, message, addr);
+    system(cmd);
+}
+</code></pre></div>
+<p>Khắc phục: không dùng shell; gọi trực tiếp chương trình với mảng tham số (<code>execve</code>, <code>posix_spawn</code>, <code>ProcessStartInfo</code> không dùng <code>UseShellExecute</code>), và kiểm tra đầu vào theo danh sách trắng.</p>
+<p>Lưu ý khi đánh giá lọc:</p>
+<ul>
+<li>Nếu từ điểm vào đến điểm cuối không có hàm lọc và dữ liệu được đưa trực tiếp vào điểm cuối, có khả năng mắc lỗi.</li>
+<li>Nếu có hàm lọc, cần đánh giá hàm lọc đó có chặn đúng lỗi đang xét không. Một hàm lọc không triệt để vẫn làm ứng dụng mắc lỗi.</li>
+<li>Đánh giá độ triệt để của hàm lọc cần kiến thức về ngữ cảnh và thường cần trao đổi với đội phát triển.</li>
+<li>Kết hợp phân tích mã để hiểu luồng xử lý, sau đó dùng payload phù hợp để kiểm chứng bằng kiểm thử động (Phần 2).</li>
+</ul>
+<p>Ví dụ thực tế về lọc không triệt để: ứng dụng thay chuỗi <code>&lt;script&gt;</code> bằng chuỗi rỗng đúng một lần. Payload <code>&lt;scr&lt;script&gt;ipt&gt;alert(1)&lt;/script&gt;</code> sẽ tạo lại <code>&lt;script&gt;</code> sau khi lọc, nên lọc vẫn cho phép XSS. Khắc phục: lọc theo danh sách trắng hoặc mã hóa đầu ra, không lọc theo danh sách đen.</p>
+<p>Ghi nhận lỗi mã nguồn vào bảng &quot;Lỗi mã nguồn ứng dụng&quot; (biểu mẫu nội bộ BM03.QTĐG.ATTT.Loi).</p>
+<h3 id="iii-huong-dan-du-doan-kha-nang-mac-loi-theo-ngon-ngu">III. Hướng dẫn dự đoán khả năng mắc lỗi theo ngôn ngữ</h3>
+<h4 id="1-ngon-ngu-java">1. Ngôn ngữ Java</h4>
+<p><strong>1.1. Kiểm soát truy cập file</strong></p>
+<p>Lớp <code>java.io.File</code> và các lớp đọc/ghi file (<code>FileInputStream</code>, <code>FileOutputStream</code>, <code>FileReader</code>, <code>FileWriter</code>) nhận tên file từ chuỗi. Nếu dữ liệu người dùng được nối vào đường dẫn, có khả năng path traversal.</p>
+<div class="codeblock"><button type="button" class="copy">Sao chép</button><pre><code class="language-java">String userInput = &quot;..\\boot.ini&quot;;
+FileInputStream fis = new FileInputStream(&quot;C:\\temp\\&quot; + userInput);   // dễ bị path traversal
+</code></pre></div>
+<p>Khắc phục: dùng <code>Path.of(base).resolve(name).normalize()</code> và kiểm tra <code>startsWith(base)</code>, hoặc dùng <code>Files.newInputStream</code> với đường dẫn đã chuẩn hóa và danh sách trắng tên file.</p>
+<p><strong>1.2. Truy cập cơ sở dữ liệu</strong></p>
+<p>Các API thực thi SQL: <code>java.sql.Connection.createStatement</code>, <code>Statement.execute</code>, <code>Statement.executeQuery</code>, <code>Statement.executeUpdate</code>. Nếu chuỗi truy vấn chứa dữ liệu người dùng, có khả năng SQL injection.</p>
+<div class="codeblock"><button type="button" class="copy">Sao chép</button><pre><code class="language-java">String username = &quot;admin&#39; or 1=1--&quot;;
+Statement s = connection.createStatement();
+s.executeQuery(&quot;SELECT * FROM users WHERE username = &#39;&quot; + username + &quot;&#39;&quot;);  // dễ bị SQL injection
+</code></pre></div>
+<p>Khắc phục: dùng <code>PreparedStatement</code> với <code>?</code>. Với JPA/Hibernate, tránh nối chuỗi trong JPQL/HQL; dùng tham số có tên hoặc Criteria API.</p>
+<p><strong>1.3. Thực thi lệnh hệ điều hành</strong></p>
+<p>API: <code>java.lang.Runtime.getRuntime().exec(...)</code>, <code>java.lang.ProcessBuilder</code>. Nếu người dùng kiểm soát toàn bộ chuỗi lệnh, có khả năng thực thi lệnh tùy ý. Khắc phục: dùng <code>ProcessBuilder</code> với mảng tham số, không qua shell, và kiểm tra tham số theo danh sách trắng.</p>
+<p><strong>1.4. Chuyển hướng người dùng</strong></p>
+<p>API: <code>HttpServletResponse.sendRedirect</code>, <code>setStatus</code> kết hợp <code>setHeader(&quot;Location&quot;, ...)</code>. Nếu giá trị đích do người dùng kiểm soát, có khả năng open redirect. Khắc phục: kiểm tra đích theo danh sách trắng hoặc chỉ cho phép đường dẫn tương đối.</p>
+<p><strong>1.5. Giải tuần tự hóa (deserialization)</strong></p>
+<p>API: <code>ObjectInputStream.readObject</code>, và các thư viện tuần tự hóa khác (XStream, Jackson với kiểu đa hình mặc định, SnakeYAML). Nếu dữ liệu từ người dùng được giải tuần tự hóa, có khả năng thực thi mã từ xa do chuỗi gadget trong classpath. Khắc phục: không giải tuần tự hóa dữ liệu không tin cậy; dùng định dạng dữ liệu đơn giản (JSON) với kiểu rõ ràng; cập nhật thư viện.</p>
+<h4 id="2-ngon-ngu-asp-net">2. Ngôn ngữ ASP.NET</h4>
+<p><strong>2.1. Kiểm soát truy cập file</strong></p>
+<p>Lớp chính là <code>System.IO.File</code> (và các phương thức nhận đường dẫn như <code>File.ReadAllText</code>, <code>File.Open</code>), cùng <code>FileStream</code>, <code>StreamReader</code>, <code>StreamWriter</code>. Nối dữ liệu người dùng vào đường dẫn có thể gây path traversal:</p>
+<div class="codeblock"><button type="button" class="copy">Sao chép</button><pre><code class="language-csharp">string userInput = &quot;..\\web.config&quot;;
+using var fs = File.Open(&quot;C:\\temp\\&quot; + userInput, FileMode.OpenOrCreate);   // dễ bị path traversal
+</code></pre></div>
+<p>Khắc phục: chuẩn hóa đường dẫn đầy đủ và kiểm tra thư mục gốc, như mục 4.3 Phần 3.</p>
+<p><strong>2.2. Truy cập cơ sở dữ liệu</strong></p>
+<p>Các lớp: <code>SqlCommand</code>, <code>SqlDataAdapter</code>, <code>OleDbCommand</code>, <code>OdbcCommand</code>, <code>SqlCeCommand</code>. Nếu chuỗi truy vấn chứa dữ liệu người dùng, có khả năng SQL injection. Khắc phục: <code>SqlParameter</code>. Với Entity Framework, tránh <code>FromSqlRaw</code> và <code>ExecuteSqlRaw</code> với nối chuỗi; dùng <code>FromSqlInterpolated</code> hoặc tham số.</p>
+<p><strong>2.3. Thực thi mã động</strong></p>
+<p>Trong ASP.NET Classic (VBScript), hàm <code>eval</code>, <code>Execute</code>, <code>ExecuteGlobal</code> thực thi chuỗi như mã. Đây là công nghệ đã lỗi thời; nếu gặp, cần đề xuất di chuyển. Trong .NET, cần kiểm tra <code>CSharpScript.EvaluateAsync</code>, <code>Assembly.Load</code> với dữ liệu người dùng, và <code>BinaryFormatter</code> (đã bị loại bỏ trong .NET 9 vì không an toàn).</p>
+<p><strong>2.4. Thực thi lệnh hệ điều hành</strong></p>
+<p>API: <code>System.Diagnostics.Process.Start</code>, <code>ProcessStartInfo</code>. Nếu tên tệp hoặc đối số do người dùng kiểm soát, có khả năng thực thi lệnh tùy ý:</p>
+<div class="codeblock"><button type="button" class="copy">Sao chép</button><pre><code class="language-csharp">Process.Start(userInput);   // dễ bị command execution
+</code></pre></div>
+<p>Khắc phục: danh sách trắng chương trình được phép; truyền đối số qua <code>ArgumentList</code> (không nối chuỗi); đặt <code>UseShellExecute = false</code>.</p>
+<p><strong>2.5. Chuyển hướng người dùng</strong></p>
+<p>API: <code>HttpResponse.Redirect</code>, <code>Response.Status</code>, <code>Response.AddHeader</code>, <code>Server.Transfer</code> (không đổi URL trên trình duyệt, cần kiểm tra quyền khi chuyển đến trang nội bộ). Khắc phục: <code>Url.IsLocalUrl</code> trước khi redirect.</p>
+<h4 id="3-ngon-ngu-php">3. Ngôn ngữ PHP</h4>
+<p>Lưu ý phiên bản: PHP 5.x và 7.x đầu đã hết hỗ trợ. Cần xác định phiên bản đang dùng; một số hàm bị loại bỏ (ví dụ <code>mysql_*</code> bị xóa từ PHP 7.0, <code>create_function</code> bị xóa từ PHP 8.0, <code>mssql_query</code> không còn trong các bản cài mặc định). Gặp các hàm này là dấu hiệu mã cũ cần được cập nhật.</p>
+<p><strong>3.1. Kiểm soát truy cập file</strong></p>
+<p>Các hàm đọc/ghi/xóa file nhận đường dẫn từ người dùng có khả năng path traversal hoặc SSRF nếu hỗ trợ URL wrapper:</p>
+<ul>
+<li>Đọc: <code>fopen</code>, <code>readfile</code>, <code>file</code>, <code>file_get_contents</code>, <code>fpassthru</code>, <code>parse_ini_file</code>, <code>gzopen</code>, <code>gzfile</code>, <code>readgzfile</code>.</li>
+<li>Ghi, đổi tên, xóa: <code>file_put_contents</code>, <code>copy</code>, <code>rename</code>, <code>unlink</code>, <code>rmdir</code>, <code>mkdir</code>.</li>
+</ul>
+<p>Các lệnh include/require đưa dữ liệu vào thực thi mã:</p>
+<ul>
+<li><code>include</code>, <code>include_once</code>, <code>require</code>, <code>require_once</code>.</li>
+</ul>
+<p>Nếu tham số truyền vào include do người dùng kiểm soát, có khả năng LFI (đọc file) và RFI (thực thi file từ xa, nếu <code>allow_url_include</code> bật). Khắc phục: không dùng dữ liệu người dùng trong include; dùng danh sách trắng ánh xạ từ khóa sang file; tắt <code>allow_url_include</code> và <code>allow_url_fopen</code> nếu không cần.</p>
+<p>Lưu ý về kỹ thuật null-byte (<code>%00</code>): đã không còn hoạt động từ PHP 5.3.4 nhưng vẫn có thể gặp trong mã cũ hoặc môi trường chưa cập nhật.</p>
+<p><strong>3.2. Truy cập cơ sở dữ liệu</strong></p>
+<p>Các hàm hiện đại: <code>mysqli_query</code>, <code>PDO::query</code>, <code>PDO::exec</code>, <code>pg_query</code>. Các hàm <code>mysql_*</code> đã bị loại bỏ. Nếu chuỗi truy vấn chứa dữ liệu người dùng, có khả năng SQL injection:</p>
+<div class="codeblock"><button type="button" class="copy">Sao chép</button><pre><code class="language-php">$username = &quot;admin&#39; or 1=1--&quot;;
+$sql = &quot;SELECT * FROM users WHERE username = &#39;$username&#39; AND password = &#39;$password&#39;&quot;;
+$result = mysqli_query($link, $sql);   // dễ bị SQL injection
+</code></pre></div>
+<p>Khắc phục: <code>$pdo-&gt;prepare(&quot;SELECT * FROM users WHERE username = ? AND password_hash = ?&quot;)</code>. Hàm <code>mysqli_real_escape_string</code> không thay thế được tham số hóa.</p>
+<p><strong>3.3. Thực thi mã động</strong></p>
+<ul>
+<li><code>eval</code>, <code>assert</code> (với chuỗi), <code>create_function</code> (đã bị xóa từ PHP 8.0).</li>
+<li>Gọi hàm theo tên lấy từ người dùng: <code>call_user_func</code>, <code>call_user_func_array</code>, hoặc cú pháp biến hàm <code>$f()</code>.</li>
+</ul>
+<p>Ví dụ:</p>
+<div class="codeblock"><button type="button" class="copy">Sao chép</button><pre><code class="language-php">$func = $_GET[&#39;func&#39;];
+$func();   // dễ bị gọi hàm tùy ý
+</code></pre></div>
+<p>Khắc phục: ánh xạ tên hàm qua danh sách trắng; không dùng <code>eval</code> với dữ liệu người dùng.</p>
+<p><strong>3.4. Thực thi lệnh hệ điều hành</strong></p>
+<p>API: <code>exec</code>, <code>passthru</code>, <code>popen</code>, <code>proc_open</code>, <code>shell_exec</code>, <code>system</code>, và toán tử backtick. Nếu đối số do người dùng kiểm soát, có khả năng thực thi lệnh. Khắc phục: <code>escapeshellarg</code> chỉ là biện pháp hạn chế; ưu tiên tránh gọi shell và kiểm tra tham số theo danh sách trắng.</p>
+<p><strong>3.5. Chuyển hướng người dùng</strong></p>
+<p>API: <code>header(&#39;Location: ...&#39;)</code>, và <code>http_redirect</code> (extension pecl_http). Nếu đích do người dùng kiểm soát, có khả năng open redirect. Khắc phục: danh sách trắng đích hoặc chỉ cho phép đường dẫn nội bộ.</p>
+<p><strong>3.6. Giải tuần tự hóa</strong></p>
+<p><code>unserialize()</code> với dữ liệu người dùng có thể dẫn đến thực thi mã thông qua magic method (<code>__wakeup</code>, <code>__destruct</code>). Khắc phục: dùng <code>json_decode</code>; nếu bắt buộc, dùng tham số <code>allowed_classes</code>.</p>
+<h2 id="phan-4-huong-dan-su-dung-cong-cu">Phần 4: Hướng dẫn sử dụng công cụ</h2>
+<p>Phần này hướng dẫn các công cụ được dùng trong đánh giá. Tên giao diện và vị trí menu thay đổi theo phiên bản; các bước dưới đây mô tả chức năng và trình tự, cần đối chiếu với phiên bản đang cài. Các phiên bản đã kiểm tra khi cập nhật tài liệu (11/2026) được ghi trong từng mục.</p>
+<p>Nguyên tắc chung khi dùng bất kỳ công cụ nào:</p>
+<ul>
+<li>Chỉ quét hệ thống đã được phê duyệt bằng văn bản, trong phạm vi và khung giờ đã thỏa thuận.</li>
+<li>Dùng tài khoản kiểm thử riêng, không dùng tài khoản thật của người dùng.</li>
+<li>Lưu lại cấu hình, phạm vi, phiên bản công cụ và kết quả để tái hiện và báo cáo.</li>
+<li>Không để công cụ tự động chạy trên môi trường sản xuất nếu chưa được đơn vị vận hành đồng ý.</li>
+</ul>
+<h3 id="i-burp-suite">I. Burp Suite</h3>
+<h4 id="1-gioi-thieu">1. Giới thiệu</h4>
+<p>Burp Suite (PortSwigger) là bộ công cụ để kiểm thử bảo mật ứng dụng web. Thành phần cốt lõi là <strong>proxy</strong>: đứng giữa trình duyệt và ứng dụng để ghi lại, chỉnh sửa và gửi lại các HTTP request/response.</p>
+<p>Các thành phần chính:</p>
+<ul>
+<li><strong>Proxy:</strong> chặn (intercept) và ghi lại traffic; xem lịch sử (HTTP history).</li>
+<li><strong>Target / Site map:</strong> cấu trúc site thu được, và phạm vi (scope).</li>
+<li><strong>Repeater:</strong> chỉnh sửa và gửi lại một request nhiều lần, dùng để kiểm tra thủ công.</li>
+<li><strong>Intruder:</strong> gửi hàng loạt biến thể của request (fuzzing, brute force có giới hạn). Đầy đủ tính năng ở bản Professional.</li>
+<li><strong>Decoder:</strong> mã hóa và giải mã (URL, Base64, HTML, hex, hash).</li>
+<li><strong>Comparer:</strong> so sánh hai phản hồi để tìm khác biệt.</li>
+<li><strong>Sequencer:</strong> phân tích độ ngẫu nhiên của token phiên.</li>
+<li><strong>Scanner và Crawl:</strong> quét tự động (bản Professional).</li>
+</ul>
+<p>Phiên bản: <strong>Community</strong> (miễn phí, có proxy, Repeater, Decoder, Comparer và một số tính năng giới hạn) và <strong>Professional</strong> (trả phí, có Scanner và Intruder đầy đủ). Bản đã kiểm tra khi cập nhật tài liệu: 2026.11.2 (xem trang phát hành của PortSwigger).</p>
+<h4 id="2-muc-dich-su-dung">2. Mục đích sử dụng</h4>
+<p>Burp Suite phù hợp cho kiểm thử thủ công (Phần 2): chặn và sửa request, thử các điểm vào, so sánh phản hồi và xác nhận lỗi. Công cụ tự động trong Burp chỉ nên là bước bổ sung.</p>
+<h4 id="3-cai-dat">3. Cài đặt</h4>
+<ul>
+<li>Yêu cầu: hệ điều hành Windows, macOS hoặc Linux. Bộ cài đặt đã đi kèm JRE cần thiết; không cần cài Java riêng.</li>
+<li>Tải bộ cài từ trang chính thức: <a href="https://portswigger.net/burp/releases">https://portswigger.net/burp/releases</a> . Chỉ tải từ nguồn chính thức và kiểm tra checksum nếu có.</li>
+<li>Với Community, cần tạo tài khoản PortSwigger để kích hoạt, theo hướng dẫn trên trang chính thức.</li>
+</ul>
+<h4 id="4-huong-dan-su-dung">4. Hướng dẫn sử dụng</h4>
+<p><strong>4.1. Cấu hình proxy để trình duyệt đi qua Burp</strong></p>
+<ol>
+<li>Mở Burp, chọn một dự án mới (Temporary project hoặc project có tên).</li>
+<li>Vào tab <strong>Proxy → Proxy settings</strong> (hoặc Options), kiểm tra listener mặc định <code>127.0.0.1:8080</code>.</li>
+<li>Cấu hình trình duyệt để dùng proxy <code>127.0.0.1:8080</code> (hoặc dùng trình duyệt tích hợp của Burp để không phải cấu hình thủ công).</li>
+<li>Cài chứng chỉ CA của Burp vào trình duyệt để xem được HTTPS: truy cập <code>http://burpsuite</code> qua proxy và tải chứng chỉ CA. Chỉ cài chứng chỉ vào trình duyệt dùng cho kiểm thử.</li>
+</ol>
+<p>Lưu ý: không dùng trình duyệt đã cài chứng chỉ Burp để duyệt các trang không liên quan đến kiểm thử.</p>
+<p><strong>4.2. Chặn và chỉnh sửa request</strong></p>
+<ul>
+<li>Vào <strong>Proxy → Intercept</strong> và bật Intercept. Khi trình duyệt gửi request, nó sẽ dừng lại để bạn xem.</li>
+<li>Với mỗi request, có thể: <strong>Forward</strong> (gửi tiếp), <strong>Drop</strong> (hủy), hoặc gửi sang Repeater, Decoder, Comparer.</li>
+<li>Tắt Intercept khi chỉ cần ghi lại traffic mà không chặn; traffic vẫn được ghi trong <strong>HTTP history</strong>.</li>
+</ul>
+<p><strong>4.3. Sử dụng Repeater</strong></p>
+<ol>
+<li>Chuột phải vào request trong HTTP history, chọn <strong>Send to Repeater</strong>.</li>
+<li>Sửa tham số, header hoặc body, rồi <strong>Send</strong>.</li>
+<li>So sánh phản hồi với lần trước. Đặt tên tab để theo dõi từng điểm vào.</li>
+</ol>
+<p>Repeater là công cụ chính cho kiểm thử thủ công: đổi giá trị ID để thử IDOR, thêm dấu nháy để thử injection, sửa header <code>Origin</code>/<code>Referer</code> để thử CSRF và CORS.</p>
+<p><strong>4.4. Sử dụng Decoder và Comparer</strong></p>
+<ul>
+<li><strong>Decoder:</strong> dán chuỗi, chọn định dạng nguồn và đích (ví dụ URL decode rồi Base64 decode). Hữu ích khi ứng dụng mã hóa dữ liệu nhiều lớp.</li>
+<li><strong>Comparer:</strong> gửi hai phản hồi (ví dụ đúng và sai) vào Comparer để so sánh từng byte hoặc từng từ. Dùng để phát hiện khác biệt về nội dung, độ dài, hoặc mã trạng thái trong các kiểm thử boolean-based và liệt kê người dùng.</li>
+</ul>
+<p><strong>4.5. Phạm vi (scope)</strong></p>
+<ol>
+<li>Vào <strong>Target → Site map</strong>, chuột phải vào host cần kiểm thử, chọn <strong>Add to scope</strong>.</li>
+<li>Loại trừ các đường dẫn không muốn chạm đến (ví dụ đăng xuất, xóa dữ liệu): chuột phải, chọn <strong>Remove from scope</strong> hoặc thiết lập luật trong <strong>Target → Scope</strong>.</li>
+<li>Bật tùy chọn chỉ ghi lại và xử lý trong scope để tránh lưu traffic không liên quan.</li>
+</ol>
+<p><strong>4.6. Thu thập điểm vào từ site map</strong></p>
+<ol>
+<li>Vào <strong>Target → Site map</strong>, chọn host cần đánh giá.</li>
+<li>Duyệt danh sách request, bỏ qua request do công cụ tự sinh và request tài nguyên tĩnh (ảnh, font, CSS) nếu không cần.</li>
+<li>Với mỗi request, xem chi tiết và ghi lại các điểm vào (xem Phần 2, mục 2) vào bảng danh mục.</li>
+</ol>
+<p><strong>4.7. Lưu và khôi phục dự án</strong></p>
+<ul>
+<li>Lưu toàn bộ trạng thái: <strong>File → Save project as</strong> (bản Professional) hoặc dùng project file của bản Community khi tạo dự án ngay từ đầu.</li>
+<li>Mở lại: <strong>File → Open project</strong>, chọn file đã lưu.</li>
+</ul>
+<p>Chỉ lưu project file trong thư mục có kiểm soát truy cập, vì file chứa cookie và token phiên.</p>
+<p><strong>4.8. Quét tự động (bản Professional)</strong></p>
+<ul>
+<li>Dùng <strong>Scanner</strong> hoặc <strong>Crawl and audit</strong> trên phạm vi đã thiết lập. Đặt tốc độ quét thấp và thời gian phù hợp với đơn vị vận hành.</li>
+<li>Không chạy quét tự động trên chức năng ghi dữ liệu (đăng ký, gửi email, thanh toán).</li>
+<li>Kết quả cần được kiểm chứng bằng Repeater trước khi đưa vào báo cáo.</li>
+</ul>
+<p><strong>Ảnh minh họa:</strong> các ảnh chụp giao diện Burp cũ đã được gỡ bỏ vì không còn đúng với phiên bản hiện tại. Cần chụp lại trên phiên bản đang dùng trước khi phát hành (xem mục Kế hoạch cập nhật).</p>
+<h3 id="ii-owasp-zap-thay-the-acunetix">II. OWASP ZAP (thay thế Acunetix)</h3>
+<h4 id="1-gioi-thieu-2">1. Giới thiệu</h4>
+<p>OWASP ZAP (Zed Attack Proxy) là công cụ mã nguồn mở, do OWASP quản lý, dùng để quét bảo mật động (DAST) và làm proxy kiểm thử. ZAP có thể dùng thay cho các công cụ quét thương mại như Acunetix trong đánh giá ứng dụng web.</p>
+<p>Các chức năng chính: spider và AJAX spider, quét tự động (Active Scan), quét thụ động (Passive Scan) trên traffic, fuzzer, breakpoint, và API/ZAP scripting. Có giao diện đồ họa, dòng lệnh và chạy trong Docker, phù hợp tích hợp CI.</p>
+<p>Phiên bản đã kiểm tra khi cập nhật tài liệu: 2.17.0 (xem <a href="https://www.zaproxy.org/">zaproxy.org</a> để xác nhận bản mới nhất).</p>
+<h4 id="2-muc-dich-su-dung-2">2. Mục đích sử dụng</h4>
+<ul>
+<li>Quét tự động có kiểm soát để phát hiện lỗi phổ biến (XSS, SQL injection, cấu hình sai header, lộ thông tin).</li>
+<li>Quét thụ động, không gửi payload, để thu thập cảnh báo khi duyệt ứng dụng bằng tay.</li>
+<li>Tích hợp vào quy trình kiểm thử định kỳ.</li>
+</ul>
+<h4 id="3-huong-dan-su-dung">3. Hướng dẫn sử dụng</h4>
+<p><strong>3.1. Cài đặt</strong></p>
+<ul>
+<li>Tải bộ cài từ trang chính thức, hoặc dùng Docker: <code>docker pull zaproxy/zap-stable:2.17.0</code> (kiểm tra thẻ phiên bản mới nhất trước khi dùng).</li>
+<li>Yêu cầu: Java theo khuyến nghị của bản phát hành (bộ cài đã đi kèm trên Windows/macOS).</li>
+</ul>
+<p><strong>3.2. Thiết lập phạm vi</strong></p>
+<ol>
+<li>Mở ZAP, tạo phiên mới (New Session) và đặt tên.</li>
+<li>Trong <strong>Sites</strong>, thêm URL ứng dụng vào <strong>Context</strong> và định nghĩa phạm vi (include/exclude regex) để loại trừ đường dẫn đăng xuất và chức năng ghi dữ liệu.</li>
+</ol>
+<p><strong>3.3. Cấu hình xác thực</strong></p>
+<p>Nếu ứng dụng yêu cầu đăng nhập, tạo Context có authentication (form-based, script-based hoặc token), tạo user kiểm thử, và đánh dấu user đó để ZAP tự gửi phiên hợp lệ. Kiểm tra bằng cách xem trang sau đăng nhập trong cây site có xuất hiện không.</p>
+<p><strong>3.4. Duyệt và thu thập</strong></p>
+<ul>
+<li>Dùng <strong>Spider</strong> cho nội dung HTML thông thường và <strong>AJAX Spider</strong> cho ứng dụng dùng JavaScript nhiều (SPA).</li>
+<li>Duyệt ứng dụng bằng trình duyệt tích hợp của ZAP hoặc trình duyệt đã cấu hình proxy <code>localhost:8080</code> để ZAP ghi lại traffic.</li>
+</ul>
+<p><strong>3.5. Quét thụ động và quét chủ động</strong></p>
+<ul>
+<li><strong>Passive Scan</strong> chạy tự động trên traffic đã thu thập; không gửi thêm request. Đây là bước an toàn để chạy đầu tiên.</li>
+<li><strong>Active Scan</strong> gửi payload đến từng điểm vào trong phạm vi. Chỉ chạy trên môi trường được phép, với tốc độ phù hợp (giới hạn số luồng và độ trễ). Không chạy Active Scan trên chức năng ghi dữ liệu thật.</li>
+</ul>
+<p><strong>3.6. Xem và xử lý cảnh báo</strong></p>
+<ul>
+<li>Mục <strong>Alerts</strong> liệt kê cảnh báo theo mức độ (High, Medium, Low, Informational). Mỗi cảnh báo có bằng chứng (request/response) và hướng khắc phục.</li>
+<li>Kiểm chứng từng cảnh báo bằng Repeater hoặc Requester; đánh dấu cảnh báo giả (False Positive) với lý do.</li>
+</ul>
+<p><strong>3.7. Xuất báo cáo</strong></p>
+<ul>
+<li><strong>Report → Generate HTML report</strong> (hoặc JSON/XML) để đưa kết quả vào báo cáo.</li>
+<li>Lưu session (<code>.session</code>) để tái sử dụng; session chứa cookie, nên lưu trong thư mục có kiểm soát.</li>
+</ul>
+<p><strong>3.8. Chạy không giao diện (CI)</strong></p>
+<p>ZAP có chế độ baseline (chỉ passive) và full scan trong Docker, phù hợp để tích hợp vào pipeline. Ví dụ quét baseline:</p>
+<div class="codeblock"><button type="button" class="copy">Sao chép</button><pre><code class="language-powershell">docker run --rm -t zaproxy/zap-stable zap-baseline.py -t https://staging.example.com
+</code></pre></div>
+<p>Chỉ chạy trên môi trường staging hoặc môi trường được phép; thay tên miền cho phù hợp.</p>
+<h3 id="iii-semgrep-va-sonarqube-thay-the-appcode-scan">III. Semgrep và SonarQube (thay thế Appcode Scan)</h3>
+<p>Appcode Scan là công cụ thương mại đã được gỡ khỏi tài liệu. Thay vào đó, dùng phân tích tĩnh (SAST) để hỗ trợ rà soát mã nguồn ở Phần 3.</p>
+<h4 id="1-semgrep">1. Semgrep</h4>
+<ul>
+<li><strong>Giới thiệu:</strong> công cụ phân tích tĩnh mã nguồn mở, dựa trên luật (rule) viết bằng YAML, hỗ trợ nhiều ngôn ngữ, có chế độ taint analysis để theo dõi dữ liệu từ nguồn đến đích.</li>
+<li><strong>Cài đặt:</strong> <code>pip install semgrep</code> hoặc dùng Docker <code>semgrep/semgrep</code>.</li>
+<li><strong>Chạy:</strong> dùng bộ luật từ registry, ví dụ:</li>
+</ul>
+<div class="codeblock"><button type="button" class="copy">Sao chép</button><pre><code class="language-powershell">semgrep scan --config p/owasp-top-ten --config p/java --json -o semgrep-report.json .\src
+</code></pre></div>
+<p>Thay <code>p/owasp-top-ten</code>, <code>p/java</code> bằng bộ luật phù hợp với ngôn ngữ dự án. Luôn kiểm tra phiên bản bộ luật và ghi lại khi báo cáo.</p>
+<ul>
+<li><strong>Kết quả:</strong> rà soát từng cảnh báo trong phạm vi Phần 3 (điểm vào, điểm cuối, hàm lọc). Đánh dấu cảnh báo giả và ghi lý do.</li>
+</ul>
+<h4 id="2-sonarqube-community-build">2. SonarQube Community Build</h4>
+<ul>
+<li><strong>Giới thiệu:</strong> nền tảng chất lượng mã và bảo mật, có luật bảo mật cho nhiều ngôn ngữ. Bản Community phù hợp cho dự án nhỏ, nhưng một số tính năng phân tích sâu (taint analysis xuyên hàm) chỉ có ở bản trả phí.</li>
+<li><strong>Cài đặt:</strong> chạy server bằng Docker, phân tích bằng <code>sonar-scanner</code>. Hướng dẫn chi tiết theo phiên bản trên trang chính thức của SonarSource.</li>
+<li><strong>Kết quả:</strong> xem mục Security Hotspots và Vulnerabilities; mỗi mục cần được kiểm chứng trước khi đưa vào báo cáo.</li>
+</ul>
+<p>Gợi ý: Semgrep tập trung vào bảo mật và chạy nhanh trong CI; SonarQube bổ sung chất lượng mã. Có thể dùng cả hai.</p>
+<h3 id="iv-owasp-dependency-check-va-trivy-kiem-tra-thanh-phan-ben-thu-ba">IV. OWASP Dependency-Check và Trivy (kiểm tra thành phần bên thứ ba)</h3>
+<h4 id="1-owasp-dependency-check">1. OWASP Dependency-Check</h4>
+<ul>
+<li><strong>Giới thiệu:</strong> công cụ xác định thư viện và phiên bản trong dự án, đối chiếu với cơ sở dữ liệu CVE của NVD.</li>
+<li><strong>Chạy:</strong> dùng CLI hoặc plugin Maven/Gradle. Ví dụ CLI:</li>
+</ul>
+<div class="codeblock"><button type="button" class="copy">Sao chép</button><pre><code class="language-powershell">dependency-check --project &quot;app&quot; --scan .\ --format HTML --out .\reports
+</code></pre></div>
+<ul>
+<li><strong>Lưu ý:</strong> lần chạy đầu cần tải dữ liệu NVD và cần API key NVD để tránh giới hạn tốc độ. Kết quả có thể chứa cảnh báo sai (CPE không khớp), cần kiểm tra thủ công.</li>
+</ul>
+<h4 id="2-trivy">2. Trivy</h4>
+<ul>
+<li><strong>Giới thiệu:</strong> công cụ quét lỗ hổng cho thư viện, container image, file cấu hình (IaC) và bí mật bị lộ.</li>
+<li><strong>Chạy:</strong> ví dụ quét thư mục dự án:</li>
+</ul>
+<div class="codeblock"><button type="button" class="copy">Sao chép</button><pre><code class="language-powershell">trivy fs --severity HIGH,CRITICAL .\
+</code></pre></div>
+<ul>
+<li>Quét image container: <code>trivy image &lt;tên-image&gt;</code>.</li>
+</ul>
+<p>Chọn một trong hai công cụ hoặc dùng cả hai; cần ghi phiên bản cơ sở dữ liệu lỗ hổng tại thời điểm quét.</p>
+<h3 id="v-kiem-tra-ssl-tls-va-https-testssl-sh">V. Kiểm tra SSL/TLS và HTTPS (testssl.sh)</h3>
+<h4 id="1-noi-dung-kiem-tra">1. Nội dung kiểm tra</h4>
+<ul>
+<li>Phiên bản giao thức: chỉ cho phép TLS 1.2 và TLS 1.3. Tắt SSLv2, SSLv3, TLS 1.0 và TLS 1.1 (đã bị khuyến nghị loại bỏ bởi IETF và các trình duyệt chính).</li>
+<li>Bộ mã hóa (cipher suite): loại bỏ mã hóa yếu (RC4, 3DES, NULL, EXPORT), yêu cầu forward secrecy (ECDHE/DHE) và AEAD (AES-GCM, ChaCha20-Poly1305).</li>
+<li>Chứng chỉ: hợp lệ, chưa hết hạn, khớp tên miền, chuỗi tin cậy đầy đủ, khóa đủ dài (RSA ≥ 2048 bit hoặc ECDSA P-256 trở lên), không dùng SHA-1.</li>
+<li>HSTS: header <code>Strict-Transport-Security</code> với <code>max-age</code> đủ lớn; cân nhắc <code>includeSubDomains</code> và <code>preload</code> khi đã kiểm tra kỹ.</li>
+<li>Lỗ hổng TLS đã biết: kiểm tra các lỗ hổng như Heartbleed, POODLE, ROBOT, và các lỗ hổng cấu hình khác mà testssl.sh hỗ trợ.</li>
+<li>Chuyển hướng HTTP sang HTTPS và tài nguyên hỗn hợp (mixed content).</li>
+</ul>
+<h4 id="2-cach-thuc-kiem-tra">2. Cách thức kiểm tra</h4>
+<p><strong>Công cụ 1: testssl.sh</strong> (chạy trên Linux/macOS, hoặc WSL/Docker trên Windows)</p>
+<ul>
+<li>Cài đặt: clone từ GitHub chính thức (<a href="https://github.com/testssl/testssl.sh">https://github.com/testssl/testssl.sh</a>) hoặc dùng Docker image <code>drwetter/testssl.sh</code>. Bản đã kiểm tra khi cập nhật: v3.2.5.</li>
+<li>Chạy:</li>
+</ul>
+<div class="codeblock"><button type="button" class="copy">Sao chép</button><pre><code class="language-bash">./testssl.sh --severity HIGH https://app.example.com
+</code></pre></div>
+<ul>
+<li>Xuất báo cáo: <code>--jsonfile result.json</code> hoặc <code>--htmlfile result.html</code>.</li>
+</ul>
+<p><strong>Công cụ 2: Qualys SSL Labs</strong> (dùng cho kiểm tra từ bên ngoài)</p>
+<ul>
+<li>Truy cập <a href="https://www.ssllabs.com/ssltest/">ssllabs.com/ssltest</a> và nhập tên miền. Lưu ý: kết quả công khai và được lưu trên máy chủ của Qualys; không dùng cho hệ thống nội bộ hoặc khi chưa được phép công bố thông tin.</li>
+</ul>
+<p><strong>Tiêu chí đánh giá:</strong> không có mục HIGH hoặc CRITICAL; chỉ TLS 1.2+; có HSTS; chứng chỉ hợp lệ. Ghi kết quả kèm ngày kiểm tra và phiên bản công cụ.</p>
+
+        </article>
+        <footer class="foot">Phiên bản cập nhật 11/2026. Tài liệu gốc (Word, 2014) đã được rà soát và viết lại theo công nghệ hiện tại.</footer>
+      </div>
+    </main>
+  </div>
+  <button id="to-top" type="button" aria-label="Lên đầu trang">↑</button>
+  <script src="assets/app.js"></script>
+</body>
+</html>
