@@ -1,3 +1,53 @@
-<html>
-Hello World!
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>kendyhikaru</title>
+  <meta name="description" content="Trang cá nhân của kendyhikaru: tài liệu và tài nguyên.">
+  <style>
+    :root { --bg:#f5f7fb; --panel:#fff; --text:#1c2433; --muted:#5d6779; --line:#e2e7ef; --accent:#1d4fa3; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg:#0c1220; --panel:#141d2e; --text:#e4e9f2; --muted:#97a3b8; --line:#26324a; --accent:#8db3ff; }
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; font:16px/1.7 "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", Arial, sans-serif; background:var(--bg); color:var(--text); }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 72px 24px 80px; }
+    h1 { margin: 0; font-size: clamp(28px, 4vw, 40px); }
+    .lead { color: var(--muted); margin: 10px 0 0; font-size: 18px; }
+    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 48px 0 14px; }
+    .list { display: grid; gap: 14px; }
+    a.item {
+      display: block; padding: 18px 22px; border-radius: 12px;
+      background: var(--panel); border: 1px solid var(--line);
+      color: var(--text); text-decoration: none;
+      box-shadow: 0 2px 12px rgba(20,30,60,.05);
+      transition: border-color .15s, transform .15s;
+    }
+    a.item:hover { border-color: var(--accent); transform: translateY(-1px); }
+    a.item strong { display: block; font-size: 17px; color: var(--accent); }
+    a.item span { color: var(--muted); font-size: 14.5px; }
+    footer { margin-top: 64px; color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>kendyhikaru</h1>
+    <p class="lead">Trang cá nhân: tài liệu và tài nguyên kỹ thuật.</p>
+
+    <h2>Tài liệu</h2>
+    <div class="list">
+      <a class="item" href="audit-web/">
+        <strong>Hướng dẫn đánh giá an toàn thông tin ứng dụng web</strong>
+        <span>Phương pháp Graybox, rà soát mã nguồn và hướng dẫn công cụ. Cập nhật 11/2026.</span>
+      </a>
+      <a class="item" href="2021-07-21-NamHB.pdf">
+        <strong>Tài liệu PDF</strong>
+        <span>File PDF đính kèm (ngày 21/07/2021).</span>
+      </a>
+    </div>
+
+    <footer>© kendyhikaru · GitHub Pages</footer>
+  </main>
+</body>
 </html>
