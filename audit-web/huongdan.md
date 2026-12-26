@@ -1,6 +1,6 @@
 # Hướng dẫn đánh giá an toàn thông tin ứng dụng web
 
-_Phương pháp, quy trình đánh giá ứng dụng web (Graybox), rà soát mã nguồn và hướng dẫn sử dụng công cụ. Cập nhật 11/2026._
+_Phương pháp, quy trình đánh giá ứng dụng web (Graybox), rà soát mã nguồn và hướng dẫn sử dụng công cụ. Cập nhật 12/2026._
 
 ## LỜI NÓI ĐẦU
 
@@ -42,6 +42,7 @@ Với White box có hai hướng tiếp cận:
 
 - **Thủ công:** Đọc mã nguồn trực tiếp, tập trung vào các luồng nhận dữ liệu đầu vào và các hàm nhạy cảm (truy vấn cơ sở dữ liệu, thực thi lệnh, xử lý file, tuần tự hóa).
 - **Có hỗ trợ công cụ:** Dùng công cụ SAST để tìm mẫu lỗi, sau đó kiểm tra thủ công kết quả để loại bỏ cảnh báo giả.
+- **Có hỗ trợ AI:** Dùng trợ lý AI đọc mã và suy luận ngữ cảnh để tự thực hiện các bước tìm điểm vào, trace luồng dữ liệu và dự đoán lỗi như một nhà phân tích; kết quả vẫn phải kiểm chứng thủ công (xem mục IV dưới đây và Phần 4, mục IV).
 
 Lưu ý khi chọn phương pháp:
 
@@ -66,6 +67,36 @@ Quy trình gồm năm giai đoạn:
 Nguyên tắc chung: chỉ kiểm thử trên hệ thống đã được cấp phép bằng văn bản; ghi nhật ký mọi thao tác; tránh kiểm thử làm thay đổi hoặc xóa dữ liệu thật.
 
 Tài liệu tập trung vào các biện pháp kỹ thuật ở giai đoạn 2, theo phương pháp Gray box và rà soát mã nguồn.
+
+### IV. Sự thay đổi trong cách tìm lỗ hổng: từ công cụ truyền thống đến AI
+
+Trong nhiều năm, việc tìm lỗ hổng dựa vào bốn nhóm phương pháp truyền thống:
+
+- **Rà soát thủ công:** đọc mã và phân tích luồng dữ liệu trực tiếp. Hiểu sâu logic nghiệp vụ nhưng chậm, phụ thuộc kinh nghiệm người thực hiện và khó bao phủ mã nguồn lớn.
+- **SAST (phân tích tĩnh):** khớp luật và mẫu lỗi trên mã nguồn (ví dụ Semgrep, CodeQL, SonarQube). Nhanh, chạy được trong CI, nhưng chỉ tìm được lỗi có mẫu nhận dạng đã được viết luật, cho nhiều cảnh báo sai và không hiểu ngữ cảnh nghiệp vụ.
+- **DAST (quét động):** gửi payload vào ứng dụng đang chạy và quan sát phản hồi (ví dụ ZAP, Burp Scanner). Kiểm chứng được khả năng khai thác thật, nhưng chỉ thấy các đường đến được lúc chạy, không nhìn thấy mã và không phát hiện lỗi logic.
+- **SCA (thành phần phụ thuộc):** đối chiếu phiên bản thư viện với cơ sở dữ liệu CVE (ví dụ Dependency-Check, Trivy). Chính xác với lỗi đã công bố, nhưng không thấy lỗi do tự viết mã.
+
+Từ 2024–2025, mô hình ngôn ngữ lớn thế hệ mới được đưa vào vai "nhà phân tích" tự động (dạng agentic). Công cụ AI đọc mã nguồn, xây dựng ngữ cảnh về tài sản cần bảo vệ – điểm vào – biên tin cậy – control hiện có, tự trace luồng dữ liệu xuyên file và xuyên lớp, rồi xuất kết quả kèm bằng chứng (vị trí file:dòng, nguyên nhân gốc, đường khai thác dự đoán). Vì suy luận theo ngữ cảnh thay vì khớp mẫu, hướng này phát hiện thêm các lỗi không có luật SAST sẵn: thiếu kiểm tra phân quyền trên một route, logic xác thực sai, chuỗi injection nhiều bước, hàm lọc không triệt để. Mỗi finding kèm bằng chứng và đường tấn công nên khâu triage nhẹ hơn so với SAST; công cụ còn đề xuất được bản vá và tự kiểm tra hành vi hợp lệ sau vá.
+
+So sánh các phương pháp tự động:
+
+| Tiêu chí | SAST | DAST | SCA | AI đọc mã nguồn |
+| --- | --- | --- | --- | --- |
+| Cách phát hiện | Khớp luật/mẫu trên mã | Gửi payload, quan sát phản hồi | Đối chiếu phiên bản thư viện với CVE | Đọc mã, suy luận ngữ cảnh, trace luồng dữ liệu |
+| Loại lỗi tìm được | Lỗi có mẫu nhận dạng | Lỗi khai thác được qua HTTP | Lỗi đã công bố trong phụ thuộc | Cả lỗi có mẫu lẫn lỗi logic, phân quyền, chuỗi injection không có luật |
+| Cảnh báo sai | Nhiều | Trung bình | Thấp – trung bình | Thấp hơn, nhưng vẫn cần kiểm chứng |
+| Điểm mù chính | Ngữ cảnh nghiệp vụ, logic | Mã nguồn; đường không đến được runtime | Lỗi do tự viết mã | Phụ thuộc chất lượng context; kết quả cần kiểm chứng |
+| Chi phí vận hành | Thấp, chạy mỗi commit | Trung bình | Thấp | Cao hơn, chạy theo đợt review |
+
+Vị trí trong quy trình và giới hạn cần lưu ý:
+
+- AI **bổ sung**, không thay thế: SAST và SCA chạy nhanh, rẻ trong CI cho mỗi commit; DAST kiểm chứng khả năng khai thác lúc runtime; AI dùng cho các đợt rà soát sâu, review thay đổi quan trọng trước khi hợp nhất và audit định kỳ.
+- Kết quả của AI kiểm chứng như mọi công cụ khác: xác minh bằng chứng trong source, đánh giá hàm lọc trên đường dữ liệu, kiểm thử động khi cần. Quét hoàn thành không đồng nghĩa coverage đầy đủ và không đồng nghĩa ứng dụng sạch.
+- Chi phí: mỗi lần quét tiêu tốn tài nguyên tính toán lớn hơn SAST; cần phê duyệt phạm vi và ngân sách trước khi chạy.
+- Phạm vi: chỉ quét mã nguồn được ủy quyền; tài liệu context cung cấp cho công cụ không mở rộng phạm vi ủy quyền.
+
+Công cụ đại diện cho hướng này được hướng dẫn ở Phần 4, mục IV.
 
 ## PHẦN 2: ĐÁNH GIÁ AN TOÀN THÔNG TIN ỨNG DỤNG WEB GRAYBOX
 
@@ -685,6 +716,8 @@ Quy trình gồm bốn bước:
 
 Có thể dùng công cụ phân tích tĩnh (SAST) như Semgrep, CodeQL hoặc SonarQube để tự động hóa bước 1 và một phần bước 2–3, sau đó kiểm chứng thủ công kết quả. Công cụ phân tích tĩnh cho nhiều cảnh báo sai; không nên coi kết quả công cụ là kết luận cuối cùng.
 
+Gần đây xuất hiện thêm hướng hỗ trợ bằng AI: trợ lý dạng agentic đọc toàn bộ mã nguồn, tự xác định điểm vào theo framework (bước 1), trace luồng dữ liệu xuyên file và xuyên lớp có ghi nhận hàm lọc (bước 2), dự đoán lỗi theo loại điểm cuối và mức độ lọc (bước 3), và xuất kết quả kèm bằng chứng file:dòng cùng nguyên nhân gốc. Vì suy luận theo ngữ cảnh thay vì khớp mẫu, hướng này phát hiện thêm các lỗi không có luật SAST sẵn (thiếu kiểm tra phân quyền, logic xác thực sai, chuỗi injection nhiều bước). Kết quả của AI vẫn phải kiểm chứng theo đúng quy trình bốn bước ở trên; hướng dẫn công cụ ở Phần 4, mục IV.
+
 #### 1. Tìm kiếm điểm vào ứng dụng
 
 Điểm vào trong mã nguồn là nơi mã nhận dữ liệu từ người dùng hoặc từ hệ thống bên ngoài (request, header, cookie, file upload, message queue, webhook). Cách tìm phụ thuộc vào ngôn ngữ:
@@ -1040,7 +1073,7 @@ API: `header('Location: ...')`, và `http_redirect` (extension pecl_http). Nếu
 
 ## Phần 4: Hướng dẫn sử dụng công cụ
 
-Phần này hướng dẫn các công cụ được dùng trong đánh giá. Tên giao diện và vị trí menu thay đổi theo phiên bản; các bước dưới đây mô tả chức năng và trình tự, cần đối chiếu với phiên bản đang cài. Các phiên bản đã kiểm tra khi cập nhật tài liệu (11/2026) được ghi trong từng mục.
+Phần này hướng dẫn các công cụ được dùng trong đánh giá. Các mục: I — Burp Suite (kiểm thử thủ công qua proxy); II — OWASP ZAP (quét động DAST); III — Semgrep và SonarQube (phân tích tĩnh SAST); IV — Codex Security (rà soát mã nguồn bằng AI); V — Dependency-Check và Trivy (SCA); VI — testssl.sh (TLS/HTTPS). Tên giao diện và vị trí menu thay đổi theo phiên bản; các bước dưới đây mô tả chức năng và trình tự, cần đối chiếu với phiên bản đang cài. Các phiên bản đã kiểm tra khi cập nhật tài liệu được ghi trong từng mục.
 
 Nguyên tắc chung khi dùng bất kỳ công cụ nào:
 
@@ -1223,7 +1256,249 @@ Thay `p/owasp-top-ten`, `p/java` bằng bộ luật phù hợp với ngôn ngữ
 
 Gợi ý: Semgrep tập trung vào bảo mật và chạy nhanh trong CI; SonarQube bổ sung chất lượng mã. Có thể dùng cả hai.
 
-### IV. OWASP Dependency-Check và Trivy (kiểm tra thành phần bên thứ ba)
+### IV. Codex Security (rà soát mã nguồn bằng AI)
+
+Codex Security là công cụ rà soát an toàn thông tin mã nguồn dùng mô hình AI, do OpenAI cung cấp, có hai dạng dùng: dòng lệnh (`codex-security`) và tích hợp trong ứng dụng Codex. Khác với SAST dựa trên luật (mục III), công cụ đọc và suy luận ngữ cảnh mã như một nhà phân tích: tự tìm điểm vào, trace luồng dữ liệu, dự đoán lỗi và xuất kết quả kèm bằng chứng trong source. Phù hợp cho rà soát sâu theo đợt (bổ trợ cho SAST, xem Phần 1, mục IV), review thay đổi trước khi hợp nhất và đánh giá nhiều repository cùng lúc.
+
+Bản kiểm tra khi cập nhật tài liệu (12/2026): gói `@openai/codex-security` chạy qua `npx`. Tên cờ và menu thay đổi theo phiên bản; output của `--help` trên máy đang dùng là nguồn chuẩn.
+
+#### 1. Nguyên tắc vận hành
+
+- Chỉ quét repository sở hữu hoặc được ủy quyền bằng văn bản; tài liệu context không mở rộng phạm vi ủy quyền.
+- Các lệnh gọi mô hình (`scan`, `bulk-scan`, `patch`, `validate`, `scans rerun`) tiêu tốn tài nguyên tính toán; thống nhất ngân sách trước khi chạy. `--max-cost` chỉ là ước lượng, không phải trần chi tiêu.
+- Không xóa, ghi đè hoặc sửa kết quả quét cũ; thư mục kết quả luôn đặt ngoài repository.
+- Quét hoàn thành ≠ coverage đầy đủ ≠ ứng dụng sạch; ghi trạng thái quét và coverage riêng biệt.
+- Không đưa thông tin xác thực, token, secret vào kết quả lưu trữ hoặc báo cáo.
+
+#### 2. Cài đặt và xác thực
+
+```bash
+npm install -g @openai/codex-security    # hoặc chạy qua npx cho từng lệnh
+codex-security --version
+codex-security info --json               # trạng thái đăng nhập, cấu hình
+codex-security scan --help               # danh sách cờ của phiên bản đang cài
+```
+
+Xác thực: `--auth chatgpt` (phiên ChatGPT cục bộ, dùng cho thao tác thường lệ) hoặc `--auth api-key` (môi trường CI, khi có key được phê duyệt).
+
+#### 3. Chuẩn bị context
+
+Chất lượng quét phụ thuộc context. Trước khi quét, xác định: tài sản quan trọng nhất cần bảo vệ, nơi input không tin cậy đi vào (trust boundary), control hiện có, và những fact triển khai không chứng minh được từ source.
+
+**Tệp `SECURITY.md`** ở root repository (commit vào repo, là context bền vững), gồm sáu mục: Assets and sensitive data; Entry points and trust boundaries; Mitigating controls; Reportable conditions; Exclusions; Proof and coverage expectations. Mỗi khẳng định phải có nguồn trong mã; phần không chứng minh được ghi rõ UNKNOWN; không dùng tệp này để ẩn finding hoặc biện minh cho giả định không có bằng chứng.
+
+**Tài liệu context bổ sung** (không commit vào repo): truyền bằng `--knowledge-base`, chấp nhận Markdown/text/PDF/Word, có thể lặp cờ cho nhiều tệp. Cấu trúc tối thiểu: Asset; Trust boundary; Existing control; Deployment assumption (unknown unless confirmed); Reporting requirement. Kiểm tra tệp đọc được trước khi quét (lệnh chỉ đọc, chạy được trên cả bash và PowerShell):
+
+```bash
+node -e "const fs=require('node:fs');const p=process.argv[1];if(!fs.lstatSync(p).isFile())throw new Error('Not a file: '+p);fs.accessSync(p,fs.constants.R_OK);console.log('OK: '+p)" ../security-context.md
+```
+
+#### 4. Chọn mục tiêu quét
+
+Ba chế độ loại trừ lẫn nhau — không kết hợp `--path` với `--diff` hoặc `--working-tree`:
+
+| Chế độ | Cú pháp | Dùng cho |
+| --- | --- | --- |
+| Toàn repository | `codex-security scan .` | Đánh giá toàn bộ ứng dụng |
+| Một thành phần | `--path <thư-mục>` | Rà soát tập trung một module |
+| Thay đổi chưa commit | `--working-tree --base HEAD` | Review diff cục bộ trước khi commit |
+| So sánh hai revision | `--diff BASE --head HEAD` | Review một khoảng commit |
+
+#### 5. Chạy quét
+
+**5.1. Dry-run trước.** Xác thực input cục bộ (mục tiêu, context, model) mà không gọi mô hình:
+
+```bash
+codex-security scan . --auth chatgpt --mode standard \
+  --knowledge-base ../security-context.md \
+  --model <tên-model> --effort high \
+  --output-dir ../scan-results/preview --dry-run
+```
+
+Dry-run thành công không chứng minh nội dung tài liệu context, không xác thực mô hình và không tạo finding.
+
+**5.2. Quét chính thức.** `--mode standard` cho đánh giá thường lệ; `--mode deep` khi cần khám phá rộng hơn (tốn thời gian và chi phí nhiều hơn):
+
+```bash
+codex-security scan . --auth chatgpt --mode standard \
+  --knowledge-base ../security-context.md \
+  --model <tên-model> --effort high \
+  --output-dir ../scan-results/full-app
+```
+
+Cờ hữu ích:
+
+| Cờ | Ý nghĩa |
+| --- | --- |
+| `--auth chatgpt` / `--auth api-key` | Phương thức xác thực |
+| `--output-dir <dir>` | Thư mục kết quả — đặt ngoài repo |
+| `--json`, `--verbose` | Output máy đọc / chi tiết |
+| `--max-cost <usd>` | Ước lượng trần chi (không phải bảo đảm) |
+| `--fail-on-severity <mức>` | Mã thoát ≠ 0 khi có finding đạt mức — dùng trong CI |
+| `--archive-existing` | Lưu trữ kết quả cũ trước khi tạo output mới |
+
+**5.3. Trong lúc quét chạy.** Chờ quét hiện tại kết thúc, không khởi chạy bản sao. Nếu thư mục kết quả đã có dữ liệu: giữ nguyên evidence và dùng thư mục mới (ví dụ `...-run-2`); chỉ dùng `--archive-existing` khi chủ sở hữu phê duyệt việc di chuyển evidence. Không mô tả quét chưa xong là hoàn thành.
+
+#### 6. Đọc kết quả
+
+Một quét hoàn thành tạo bốn artifact:
+
+| Tệp | Nội dung |
+| --- | --- |
+| `scan-manifest.json` | Mục tiêu, phạm vi, cấu hình công cụ của lần quét |
+| `findings.json` | Finding có bằng chứng kèm theo |
+| `coverage.json` | Phần đã review và phần incomplete/unknown |
+| `report.md` | Tóm tắt cho người đọc |
+
+Xem history: `codex-security scans list . --scan-root ../scan-results` và `codex-security scans show SCAN_ID`. Nếu quét bị gián đoạn hoặc không có scan nào lưu: review trực tiếp các tệp partial và ghi kết quả là incomplete, không tự chế scan ID.
+
+Quy tắc đọc:
+
+- Đếm finding theo lần quét này (`findings.json`), không theo history toàn repository.
+- Coverage chỉ có ba trạng thái: complete, partial, unknown. Partial hoặc unknown không đồng nghĩa với sạch.
+- Khi các artifact mâu thuẫn (ví dụ report ghi 0 finding nhưng ledger ghi failed và coverage ghi partial): lấy trạng thái ledger và coverage làm điểm quyết định.
+
+#### 7. Phân loại finding (triage)
+
+Với mỗi finding, trả lời bốn câu hỏi: input nào đi đến operation nhạy cảm nào; control nào thiếu, bị bypass hoặc không đủ; bằng chứng source nào ủng hộ hoặc phản bác; coverage là complete, partial hay unknown.
+
+Verdict chỉ có một trong ba:
+
+| Verdict | Điều kiện |
+| --- | --- |
+| `confirmed` | Bằng chứng source ủng hộ đường bị ảnh hưởng và control bắt buộc thiếu hoặc không đầy đủ |
+| `not_actionable` | Có control xác minh bằng source bảo vệ trọn đường liên quan; trích đúng guard/sanitizer làm counterevidence |
+| `needs_review` | Control chỉ phủ một phần; fact triển khai unknown; coverage incomplete; hoặc evidence không giải quyết được claim |
+
+Một control trên route này không chứng minh route khác được bảo vệ; fix chỉ che một phần thì ghi là partial remediation.
+
+Ghi false-positive chỉ khi đủ cả ba điều kiện: occurrence ID thật từ quét đã hoàn thành, counterevidence có nguồn trong mã, chủ repository phê duyệt:
+
+```bash
+codex-security findings false-positive OCCURRENCE_ID --reason "lý do có nguồn trong mã, đã được duyệt"
+```
+
+Xuất kết quả cho công cụ khác (chỉ với quét đã hoàn thành; `--export-format` nhận `sarif`, `json` hoặc `csv`):
+
+```bash
+codex-security export ../scan-results/full-app --export-format sarif \
+  --output ../scan-results/full-app.sarif --source-root .
+```
+
+#### 8. Đề xuất và áp dụng bản vá
+
+1. Chọn một finding đã triage là `confirmed`, tạo patch (xem `codex-security patch --help` cho cờ của phiên bản đang dùng; lệnh gọi mô hình, cần kiểm tra ủy quyền và chi phí).
+2. Review diff trước khi áp: patch chỉ chạm file dự định, giải quyết đúng control liên quan, giữ hành vi hợp lệ, không tắt test và không thêm dependency lạ.
+3. Áp patch khi được duyệt, rồi kiểm tra hành vi hợp lệ và working tree:
+
+```bash
+node --test tests/<bộ-test-hợp-lệ>.mjs
+git diff --check
+git diff --stat
+```
+
+4. Giữ thay đổi chưa commit đến khi được phê duyệt commit. Không chạy ứng dụng, không tái tạo lỗ hổng và không tạo input kích hoạt trong quá trình vá.
+
+#### 9. Quét nhiều repository (bulk)
+
+Tạo tệp CSV ngoài mọi repository, pin đúng revision 40 ký tự cho từng repository được ủy quyền:
+
+```csv
+id,repository,revision,mode
+app-1,https://github.com/<org>/<repo-1>.git,<40-ký-tự-sha>,standard
+app-2,https://github.com/<org>/<repo-2>.git,<40-ký-tự-sha>,standard
+```
+
+Chạy chiến dịch:
+
+```bash
+codex-security bulk-scan ../repositories.csv --output-dir ../bulk-security-results \
+  --workers 4 --max-attempts 1 --mode standard --model <tên-model> --effort high
+```
+
+`--workers` giới hạn số quét đồng thời (không phải tổng chi tiêu); `--max-attempts` giới hạn số lần thử mỗi repository; chiến dịch không có trần chi tiêu tổng — phê duyệt ngân sách trước khi chạy. Kết quả gồm `manifest.json` (trạng thái tổng), `results.jsonl` (ledger từng lần thử: id, status, attempt, cost) và `artifacts/<REPO>/attempt-1/`.
+
+Đọc ledger nhanh (script chỉ đọc, chạy được trên cả bash và PowerShell):
+
+```bash
+node -e "const fs=require('node:fs');const f=process.argv[1];if(!fs.existsSync(f)){console.log('Chưa có lần thử nào');process.exit(0)};const rows=fs.readFileSync(f,'utf8').trim().split(/\r?\n/).map(JSON.parse);console.table(rows.map(({id,status,attempt,cost})=>({id,status,attempt,estimatedUsd:cost?.estimatedUsd??'không báo cáo'})))" ../bulk-security-results/results.jsonl
+```
+
+Quy tắc:
+
+- Exit code 2 nghĩa là chiến dịch failed/incomplete, kể cả khi từng repository riêng lẻ báo thành công.
+- Một repository được coi là hoàn thành khi coverage đầy đủ và đủ artifact gốc; kết quả partial, failed, unknown vẫn là evidence vận hành nhưng không phải security pass.
+- Failed attempt vẫn có thể tốn chi phí mô hình, kể cả khi cost không hiện trong ledger; không chạy lại sau thất bại nếu chưa được phê duyệt riêng.
+
+#### 10. Tích hợp
+
+- Xuất SARIF/JSON/CSV vào công cụ quản lý lỗ hổng hoặc pipeline CI (mục 7).
+- `install-hook` (git hook), `skills`, `completions`: là thay đổi cấu hình, cần ủy quyền riêng trước khi cài.
+- `mcp`: hiện chỉ đọc (read-only); quét, xuất, xác thực, validate và patch vẫn chạy qua CLI.
+- CI: dùng `--fail-on-severity` để chặn pipeline khi có finding vượt mức quy định.
+
+#### 11. Checklist vận hành (chạy trước khi báo cáo)
+
+- [ ] Có thể giải thích CLI đang cài, phương thức auth, context đã duyệt, và ba chế độ mục tiêu loại trừ lẫn nhau.
+- [ ] `SECURITY.md` / tài liệu `--knowledge-base` liệt kê asset, trust boundary, control, điều kiện báo cáo, exclusion, kỳ vọng proof — phần không chứng minh được ghi UNKNOWN.
+- [ ] Đã đọc evidence gốc (`findings.json`), coverage và scan history — hoặc ghi trung thực rằng run incomplete.
+- [ ] Mọi finding trong báo cáo là một finding thật, chưa xử lý, có nguồn trong source — có ID, severity, source path, revision, evidence, owner. Nếu không có finding thật: dừng, không bịa.
+- [ ] Coverage được ghi là complete/partial/unknown, tách khỏi trạng thái quét.
+- [ ] Bản vá (nếu có) đã qua kiểm tra hành vi hợp lệ và chưa commit cho đến khi được duyệt.
+- [ ] Không có credentials, token, secret trong bất kỳ evidence nào.
+
+#### 12. Bảng lệnh tham khảo nhanh
+
+```bash
+# Thiết lập và kiểm tra
+codex-security --version
+codex-security info --json
+codex-security scan --help
+
+# Quét đơn (chọn đúng một trong ba chế độ mục tiêu, xem mục 4)
+codex-security scan . --auth chatgpt --mode standard \
+  [--path <dir> | --working-tree --base HEAD | --diff BASE --head HEAD] \
+  --knowledge-base ../security-context.md \
+  --model <tên-model> --effort high \
+  --output-dir ../scan-results/<tên> [--dry-run] [--max-cost <usd>]
+
+# Scan đã lưu
+codex-security scans list . --scan-root ../scan-results
+codex-security scans show SCAN_ID
+
+# Findings
+codex-security findings false-positive OCCURRENCE_ID --reason "lý do đã duyệt"
+
+# Xuất kết quả
+codex-security export <scan-dir> --export-format sarif|json|csv \
+  --output <đích> --source-root .
+
+# Quét nhiều repository
+codex-security bulk-scan ../repositories.csv --output-dir ../bulk-results \
+  --workers 4 --max-attempts 1 --mode standard --model <tên-model> --effort high
+
+# Tiện ích (xem --help trước khi dùng; một số lệnh gọi mô hình)
+codex-security patch --help
+codex-security validate --help
+codex-security install-hook --help
+codex-security mcp --help
+codex-security skills --help
+codex-security completions --help
+```
+
+#### 13. Thuật ngữ
+
+| Thuật ngữ | Nghĩa |
+| --- | --- |
+| Finding | Vấn đề bảo mật công cụ báo cáo kèm evidence trong source |
+| Coverage | Phần mã đã được review: complete / partial / unknown |
+| Counterevidence | Bằng chứng trong source bác bỏ một finding (ví dụ sanitizer cụ thể) |
+| Knowledge-base | Tài liệu context bổ sung ngoài repo, truyền bằng `--knowledge-base` |
+| Ledger | `results.jsonl` ghi trạng thái từng lần thử trong bulk campaign |
+| Occurrence | Một vị trí cụ thể của finding trong repository |
+| Trust boundary | Nơi input không tin cậy đi vào logic ứng dụng |
+
+### V. OWASP Dependency-Check và Trivy (kiểm tra thành phần bên thứ ba)
 
 #### 1. OWASP Dependency-Check
 
@@ -1249,7 +1524,7 @@ trivy fs --severity HIGH,CRITICAL .\
 
 Chọn một trong hai công cụ hoặc dùng cả hai; cần ghi phiên bản cơ sở dữ liệu lỗ hổng tại thời điểm quét.
 
-### V. Kiểm tra SSL/TLS và HTTPS (testssl.sh)
+### VI. Kiểm tra SSL/TLS và HTTPS (testssl.sh)
 
 #### 1. Nội dung kiểm tra
 
