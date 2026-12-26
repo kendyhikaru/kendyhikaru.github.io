@@ -7,17 +7,44 @@
   <meta name="description" content="Phương pháp, quy trình đánh giá ứng dụng web (Graybox), rà soát mã nguồn và hướng dẫn sử dụng công cụ. Cập nhật 12/2026.">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" href="assets/index.css">
+  <style>
+    .ohero { position:relative; isolation:isolate; overflow:hidden; background:#030304;
+      min-height:clamp(430px,68vh,620px); display:flex; align-items:flex-end;
+      border-radius:0 0 18px 18px; }
+    .ohero [data-bg] { position:absolute; inset:0; width:100%; height:100%; z-index:-2; display:block; }
+    .ohero-scrim { position:absolute; inset:0; z-index:-1; pointer-events:none;
+      background:linear-gradient(90deg,rgba(3,3,4,.94) 0%,rgba(3,3,4,.74) 34%,rgba(3,3,4,.18) 58%,rgba(3,3,4,.4) 100%),
+                 linear-gradient(0deg,rgba(3,3,4,.55),transparent 42%); }
+    .ohero-inner { padding:56px clamp(20px,5vw,56px) 50px; max-width:720px; color:#ecebe6; }
+    .ohero .eyebrow { color:#ff9a4d; }
+    .ohero h1 { color:#ecebe6; }
+    .ohero .subtitle { color:rgba(236,235,230,.74); }
+    .ohero-tag { margin:18px 0 0; font:13px/1.7 "JetBrains Mono",ui-monospace,Consolas,monospace; color:rgba(236,235,230,.55); }
+    .ohero-tag b { color:#ff9a4d; font-weight:500; }
+    .ohero-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:26px; }
+    .ohero-actions .btn { background:transparent; border-color:rgba(236,235,230,.3); color:#ecebe6; }
+    .ohero-actions .btn:hover { border-color:#ecebe6; transform:translateY(-2px); }
+    .ohero-actions .btn.primary { background:#ecebe6; border-color:#ecebe6; color:#030304; }
+    .ohero-actions .btn.primary:hover { background:#ff9a4d; border-color:#ff9a4d; }
+    @media (prefers-reduced-motion: reduce) { .ohero { min-height:clamp(380px,52vh,520px); } }
+  </style>
 </head>
 <body class="landing">
   <main class="wrap">
-    <header class="hero">
-      <p class="eyebrow">Tài liệu kỹ thuật · Cập nhật 12/2026</p>
-      <h1>Hướng dẫn đánh giá an toàn thông tin ứng dụng web</h1>
-      <p class="subtitle">Phương pháp, quy trình đánh giá ứng dụng web (Graybox), rà soát mã nguồn và hướng dẫn sử dụng công cụ. Cập nhật 12/2026.</p>
-      <div class="actions">
-        <a class="btn primary" href="huongdan.html">Đọc tài liệu</a>
-        <a class="btn" href="huongdan.md">Tải Markdown</a>
-        <a class="btn" href="changelog.html">Nhật ký thay đổi</a>
+    <!-- Hero background: "Orbit ASCII" from dvklab/Hacktemplates (https://github.com/diiviikk5/Hacktemplates), MIT License. -->
+    <header class="hero ohero">
+      <canvas data-bg aria-hidden="true"></canvas>
+      <div class="ohero-scrim" aria-hidden="true"></div>
+      <div class="ohero-inner">
+        <p class="eyebrow">Tài liệu kỹ thuật · Cập nhật 12/2026</p>
+        <h1>Hướng dẫn đánh giá an toàn thông tin ứng dụng web</h1>
+        <p class="subtitle">Phương pháp, quy trình đánh giá ứng dụng web (Graybox), rà soát mã nguồn và hướng dẫn sử dụng công cụ. Cập nhật 12/2026.</p>
+        <p class="ohero-tag">// graybox <b>·</b> source review <b>·</b> tooling</p>
+        <div class="ohero-actions">
+          <a class="btn primary" href="huongdan.html">Đọc tài liệu →</a>
+          <a class="btn" href="changelog.html">Nhật ký thay đổi</a>
+          <a class="btn" href="huongdan.md">Tải Markdown</a>
+        </div>
       </div>
     </header>
     <h2 class="index-title">Mục lục</h2>
@@ -44,5 +71,6 @@
       </section>
     </div>
   </main>
+  <script src="assets/orbit-ascii/bg.js"></script>
 </body>
 </html>
