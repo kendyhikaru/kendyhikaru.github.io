@@ -3,144 +3,46 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hướng dẫn đánh giá an toàn thông tin ứng dụng web · kendyhikaru</title>
-  <meta name="description" content="Phương pháp Graybox, rà soát mã nguồn (SAST, AI) và hướng dẫn sử dụng công cụ. Cập nhật 12/2026.">
-  <style>
-    :root {
-      --bg:#f6f8fc; --panel:#ffffff; --text:#182134; --muted:#5d6a80; --line:#e3e8f1;
-      --accent:#1d4fa3; --accent-2:#7c3aed; --chip-bg:#eef2fa; --shadow:0 10px 30px rgba(23,38,70,.08);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg:#0b111f; --panel:#131c2e; --text:#e6ebf5; --muted:#94a1b8; --line:#24314c;
-        --accent:#8db3ff; --accent-2:#b79bff; --chip-bg:#1b2740; --shadow:0 10px 30px rgba(0,0,0,.35);
-      }
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin:0; font:16px/1.7 "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", Arial, sans-serif;
-      background:
-        radial-gradient(900px 420px at 85% -10%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%),
-        radial-gradient(700px 380px at -10% 10%, color-mix(in srgb, var(--accent-2) 10%, transparent), transparent 60%),
-        var(--bg);
-      color:var(--text);
-    }
-    .wrap { max-width: 980px; margin:0 auto; padding: 64px 24px 72px; }
-
-    .hero { padding: 8px 0 40px; }
-    .eyebrow { font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:600; margin:0 0 14px; }
-    h1 { margin:0; font-size: clamp(30px, 5vw, 46px); line-height:1.2; letter-spacing:-.01em; }
-    .lead { color:var(--muted); font-size:18px; max-width:44em; margin:14px 0 0; }
-    .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:20px; }
-    .chip { font-size:13px; padding:5px 12px; border-radius:999px; background:var(--chip-bg); border:1px solid var(--line); color:var(--muted); }
-    .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:26px; }
-    .btn {
-      display:inline-flex; align-items:center; gap:8px; padding:11px 20px; border-radius:10px;
-      font-weight:600; text-decoration:none; font-size:15px; border:1px solid var(--line);
-      background:var(--panel); color:var(--text); transition:transform .15s, box-shadow .15s, border-color .15s;
-    }
-    .btn:hover { transform:translateY(-2px); box-shadow:var(--shadow); }
-    .btn.primary {
-      background:linear-gradient(135deg, var(--accent), var(--accent-2)); border:none; color:#fff;
-      box-shadow:0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent);
-    }
-
-    h2 { font-size:13px; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); margin:44px 0 16px; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px; }
-    a.card {
-      display:block; position:relative; padding:20px 22px; border-radius:14px; overflow:hidden;
-      background:var(--panel); border:1px solid var(--line); color:var(--text); text-decoration:none;
-      box-shadow:var(--shadow); transition:transform .18s, border-color .18s;
-    }
-    a.card:hover { transform:translateY(-3px); border-color:color-mix(in srgb, var(--accent) 55%, var(--line)); }
-    .card .num {
-      position:absolute; top:16px; right:18px; font-size:12px; font-weight:700; letter-spacing:.08em;
-      color:var(--accent); background:var(--chip-bg); border:1px solid var(--line); border-radius:999px; padding:3px 10px;
-    }
-    .card strong { display:block; font-size:17px; margin-bottom:6px; }
-    .card span { color:var(--muted); font-size:14.5px; }
-    .card .go { display:inline-block; margin-top:12px; color:var(--accent); font-weight:600; font-size:14px; }
-
-    .cl { border-radius:14px; background:var(--panel); border:1px solid var(--line); box-shadow:var(--shadow); padding:6px 24px; }
-    .cl-row { display:flex; gap:16px; align-items:baseline; padding:14px 0; border-bottom:1px dashed var(--line); }
-    .cl-row:last-child { border-bottom:none; }
-    .cl-tag { flex:0 0 auto; font-size:13px; font-weight:700; color:var(--accent); background:var(--chip-bg); border:1px solid var(--line); border-radius:999px; padding:3px 12px; }
-    .cl-body { color:var(--muted); font-size:14.5px; }
-    .cl-body strong { color:var(--text); }
-    .more-link { display:inline-block; margin-top:16px; color:var(--accent); font-weight:600; text-decoration:none; }
-    .more-link:hover { text-decoration:underline; }
-
-    footer { margin-top:56px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
-    a { color:var(--accent); }
-    :focus-visible { outline:2px solid var(--accent); outline-offset:3px; border-radius:6px; }
-  </style>
+  <title>Hướng dẫn đánh giá an toàn thông tin ứng dụng web – Trang chủ</title>
+  <meta name="description" content="Phương pháp, quy trình đánh giá ứng dụng web (Graybox), rà soát mã nguồn và hướng dẫn sử dụng công cụ. Cập nhật 12/2026.">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/index.css">
 </head>
-<body>
+<body class="landing">
   <main class="wrap">
-
-    <section class="hero">
-      <p class="eyebrow">Tài liệu kỹ thuật</p>
-      <h1>Hướng dẫn đánh giá an toàn<br>thông tin ứng dụng web</h1>
-      <p class="lead">Phương pháp đánh giá Graybox, rà soát mã nguồn (SAST truyền thống và phân tích bằng AI) cùng hướng dẫn sử dụng công cụ — Burp Suite, OWASP ZAP, Semgrep, Codex Security, Trivy và testssl.sh.</p>
-      <div class="chips">
-        <span class="chip">Cập nhật 12/2026</span>
-        <span class="chip">Tham chiếu OWASP Top 10:2025</span>
-        <span class="chip">Tiếng Việt</span>
-      </div>
+    <header class="hero">
+      <p class="eyebrow">Tài liệu kỹ thuật · Cập nhật 12/2026</p>
+      <h1>Hướng dẫn đánh giá an toàn thông tin ứng dụng web</h1>
+      <p class="subtitle">Phương pháp, quy trình đánh giá ứng dụng web (Graybox), rà soát mã nguồn và hướng dẫn sử dụng công cụ. Cập nhật 12/2026.</p>
       <div class="actions">
-        <a class="btn primary" href="audit-web/">Đọc tài liệu →</a>
+        <a class="btn primary" href="huongdan.html">Đọc tài liệu</a>
+        <a class="btn" href="huongdan.md">Tải Markdown</a>
         <a class="btn" href="changelog.html">Nhật ký thay đổi</a>
-        <a class="btn" href="audit-web/huongdan.md">Tải Markdown</a>
       </div>
-    </section>
-
-    <h2>Nội dung</h2>
+    </header>
+    <h2 class="index-title">Mục lục</h2>
     <div class="grid">
-      <a class="card" href="audit-web/huongdan.html#phan-1-gioi-thieu">
-        <span class="num">PHẦN 1</span>
-        <strong>Giới thiệu</strong>
-        <span>Phương pháp Black/Gray/White box, quy trình 5 giai đoạn, và sự thay đổi trong cách tìm lỗ hổng: từ SAST/DAST truyền thống đến AI.</span>
-        <span class="go">Xem →</span>
-      </a>
-      <a class="card" href="audit-web/huongdan.html#phan-2-danh-gia-an-toan-thong-tin-ung-dung-web-graybox">
-        <span class="num">PHẦN 2</span>
-        <strong>Đánh giá Graybox</strong>
-        <span>Giao thức HTTP, điểm vào ứng dụng, kiểm tra lỗi (SQLi, XSS, SSRF, IDOR, CORS, API), kiểm thử bằng Burp và ZAP.</span>
-        <span class="go">Xem →</span>
-      </a>
-      <a class="card" href="audit-web/huongdan.html#phan-3-kiem-tra-an-toan-thong-tin-ma-nguon-ung-dung-web">
-        <span class="num">PHẦN 3</span>
-        <strong>Rà soát mã nguồn</strong>
-        <span>Điểm cuối (sink), trace luồng dữ liệu, dự đoán lỗi theo ngôn ngữ Java, ASP.NET, PHP — có hỗ trợ SAST và AI.</span>
-        <span class="go">Xem →</span>
-      </a>
-      <a class="card" href="audit-web/huongdan.html#phan-4-huong-dan-su-dung-cong-cu">
-        <span class="num">PHẦN 4</span>
-        <strong>Hướng dẫn công cụ</strong>
-        <span>Burp Suite, OWASP ZAP, Semgrep &amp; SonarQube, Codex Security (AI), Dependency-Check &amp; Trivy, testssl.sh.</span>
-        <span class="go">Xem →</span>
-      </a>
+      <section class="card">
+        <h2><a href="huongdan.html#loi-noi-dau">LỜI NÓI ĐẦU</a></h2>
+        <ul></ul>
+      </section>
+      <section class="card">
+        <h2><a href="huongdan.html#phan-1-gioi-thieu">PHẦN 1: GIỚI THIỆU</a></h2>
+        <ul><li><a href="huongdan.html#i-tai-sao-can-danh-gia-an-toan-thong-tin-ung-dung-web">I. Tại sao cần đánh giá an toàn thông tin ứng dụng web</a></li><li><a href="huongdan.html#ii-phuong-phap-danh-gia-ung-dung-web">II. Phương pháp đánh giá ứng dụng web</a></li><li><a href="huongdan.html#iii-quy-trinh-danh-gia-an-toan-thong-tin-ung-dung-web">III. Quy trình đánh giá an toàn thông tin ứng dụng web</a></li><li><a href="huongdan.html#iv-su-thay-doi-trong-cach-tim-lo-hong-tu-cong-cu-truyen-thong-den-ai">IV. Sự thay đổi trong cách tìm lỗ hổng: từ công cụ truyền thống đến AI</a></li></ul>
+      </section>
+      <section class="card">
+        <h2><a href="huongdan.html#phan-2-danh-gia-an-toan-thong-tin-ung-dung-web-graybox">PHẦN 2: ĐÁNH GIÁ AN TOÀN THÔNG TIN ỨNG DỤNG WEB GRAYBOX</a></h2>
+        <ul><li><a href="huongdan.html#i-khai-niem">I. Khái niệm</a></li><li><a href="huongdan.html#ii-phuong-phap-danh-gia-an-toan-thong-tin-ung-dung-web">II. Phương pháp đánh giá an toàn thông tin ứng dụng web</a></li><li><a href="huongdan.html#iii-huong-dan-kiem-tra-kha-nang-mac-loi">III. Hướng dẫn kiểm tra khả năng mắc lỗi</a></li></ul>
+      </section>
+      <section class="card">
+        <h2><a href="huongdan.html#phan-3-kiem-tra-an-toan-thong-tin-ma-nguon-ung-dung-web">PHẦN 3: KIỂM TRA AN TOÀN THÔNG TIN MÃ NGUỒN ỨNG DỤNG WEB</a></h2>
+        <ul><li><a href="huongdan.html#i-khai-niem-2">I. Khái niệm</a></li><li><a href="huongdan.html#ii-phuong-phap-danh-gia-an-toan-thong-tin-ma-nguon">II. Phương pháp đánh giá an toàn thông tin mã nguồn</a></li><li><a href="huongdan.html#iii-huong-dan-du-doan-kha-nang-mac-loi-theo-ngon-ngu">III. Hướng dẫn dự đoán khả năng mắc lỗi theo ngôn ngữ</a></li></ul>
+      </section>
+      <section class="card">
+        <h2><a href="huongdan.html#phan-4-huong-dan-su-dung-cong-cu">Phần 4: Hướng dẫn sử dụng công cụ</a></h2>
+        <ul><li><a href="huongdan.html#i-burp-suite">I. Burp Suite</a></li><li><a href="huongdan.html#ii-owasp-zap-thay-the-acunetix">II. OWASP ZAP (thay thế Acunetix)</a></li><li><a href="huongdan.html#iii-semgrep-va-sonarqube-thay-the-appcode-scan">III. Semgrep và SonarQube (thay thế Appcode Scan)</a></li><li><a href="huongdan.html#iv-codex-security-ra-soat-ma-nguon-bang-ai">IV. Codex Security (rà soát mã nguồn bằng AI)</a></li><li><a href="huongdan.html#v-owasp-dependency-check-va-trivy-kiem-tra-thanh-phan-ben-thu-ba">V. OWASP Dependency-Check và Trivy (kiểm tra thành phần bên thứ ba)</a></li><li><a href="huongdan.html#vi-kiem-tra-ssl-tls-va-https-testssl-sh">VI. Kiểm tra SSL/TLS và HTTPS (testssl.sh)</a></li></ul>
+      </section>
     </div>
-
-    <h2>Nhật ký thay đổi</h2>
-    <div class="cl">
-      <div class="cl-row">
-        <span class="cl-tag">12/2026</span>
-        <p class="cl-body" style="margin:0"><strong>Có thêm hướng phân tích bằng AI:</strong> so sánh với SAST/DAST/SCA truyền thống (Phần 1), hướng hỗ trợ AI trong rà soát mã nguồn (Phần 3) và mục công cụ mới Codex Security CLI với đầy đủ quy trình scan → triage → patch → bulk (Phần 4).</p>
-      </div>
-      <div class="cl-row">
-        <span class="cl-tag">11/2026</span>
-        <p class="cl-body" style="margin:0"><strong>Viết lại toàn diện:</strong> bỏ Acunetix/Appcode, thay bằng ZAP, Semgrep/SonarQube, Dependency-Check/Trivy, testssl.sh; thêm API, SSRF, CORS, NoSQL, DOM XSS, NIST 800-63B; tham chiếu OWASP Top 10:2025.</p>
-      </div>
-    </div>
-    <a class="more-link" href="changelog.html">Xem nhật ký đầy đủ →</a>
-
-    <footer>
-      <span>kendyhikaru</span>
-      <span>Chỉ áp dụng cho hệ thống được ủy quyền đánh giá.</span>
-    </footer>
-
   </main>
 </body>
 </html>
