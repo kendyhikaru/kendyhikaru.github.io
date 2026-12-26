@@ -7,7 +7,7 @@
   let canvas = document.querySelector('canvas[data-bg]');
   if (!canvas) { canvas = document.createElement('canvas'); canvas.setAttribute('data-bg', ''); canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block'; document.body.prepend(canvas); }
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
-  if (!gl) { canvas.style.background = 'radial-gradient(30% 40% at 62% 50%,#5a4a3a,#030304 70%)'; return; }
+  if (!gl) { canvas.style.background = 'radial-gradient(30% 40% at 62% 50%,#33417e,#030304 70%)'; return; }
   addEventListener('pagehide', () => { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); });
   const FB = false, MODE = 'glyph', NG = 27;
   const vert = `#version 300 es
@@ -68,10 +68,10 @@ void main(){
     float term=smoothstep(.0,.25,dif)*(1.-smoothstep(.25,.6,dif));
     bright=(dif*(.55+.6*bands)*rsh+term*.12);
     bright+=pow(1.-max(dot(n,-rd),0.),3.)*.35*smoothstep(-.2,.3,dot(n,L));   // atmosphere rim
-    col=mix(vec3(1.,.55,.25),vec3(.95,.93,.88),smoothstep(.15,.6,dif));
+    col=mix(vec3(.28,.42,1.),vec3(.93,.96,1.),smoothstep(.15,.6,dif));
     if(ring&&tR<tP) {}
   }
-  if(ring&&tR<tP){ bright=max(bright*(1.-ringD*.4),ringD); col=mix(col,vec3(.9,.85,.75),.7); }
+  if(ring&&tR<tP){ bright=max(bright*(1.-ringD*.4),ringD); col=mix(col,vec3(.62,.7,.95),.7); }
   o=vec4(col,clamp(bright,0.,1.));
 }
 `;
