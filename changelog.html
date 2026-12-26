@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nhật ký thay đổi · Hướng dẫn đánh giá ATTT ứng dụng web</title>
+  <meta name="description" content="Nhật ký thay đổi của tài liệu Hướng dẫn đánh giá an toàn thông tin ứng dụng web.">
+  <style>
+    :root {
+      --bg:#f6f8fc; --panel:#ffffff; --text:#182134; --muted:#5d6a80; --line:#e3e8f1;
+      --accent:#1d4fa3; --accent-2:#7c3aed; --chip-bg:#eef2fa; --shadow:0 10px 30px rgba(23,38,70,.08);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:#0b111f; --panel:#131c2e; --text:#e6ebf5; --muted:#94a1b8; --line:#24314c;
+        --accent:#8db3ff; --accent-2:#b79bff; --chip-bg:#1b2740; --shadow:0 10px 30px rgba(0,0,0,.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin:0; font:16px/1.7 "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", Arial, sans-serif;
+      background:
+        radial-gradient(900px 420px at 85% -10%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%),
+        radial-gradient(700px 380px at -10% 10%, color-mix(in srgb, var(--accent-2) 10%, transparent), transparent 60%),
+        var(--bg);
+      color:var(--text);
+    }
+    .wrap { max-width: 820px; margin:0 auto; padding: 56px 24px 72px; }
+    .back { display:inline-block; color:var(--accent); text-decoration:none; font-weight:600; font-size:14.5px; margin-bottom:22px; }
+    .back:hover { text-decoration:underline; }
+    .eyebrow { font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:600; margin:0 0 10px; }
+    h1 { margin:0; font-size: clamp(26px, 4vw, 36px); line-height:1.25; letter-spacing:-.01em; }
+    .lead { color:var(--muted); margin:10px 0 36px; font-size:17px; }
+
+    .ver { position:relative; padding-left:34px; margin-bottom:40px; }
+    .ver::before {
+      content:""; position:absolute; left:9px; top:8px; bottom:-14px; width:2px;
+      background:linear-gradient(var(--line), transparent);
+    }
+    .ver:last-child::before { bottom:auto; height:24px; }
+    .dot {
+      position:absolute; left:0; top:4px; width:20px; height:20px; border-radius:50%;
+      background:linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow:0 0 0 5px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+    .ver h2 { margin:2px 0 4px; font-size:20px; letter-spacing:-.01em; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+    .badge {
+      font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; letter-spacing:.04em;
+      background:var(--chip-bg); border:1px solid var(--line); color:var(--accent);
+    }
+    .badge.latest { background:linear-gradient(135deg, var(--accent), var(--accent-2)); color:#fff; border:none; }
+    .ver ul { margin:10px 0 0; padding-left:20px; color:var(--muted); font-size:15px; }
+    .ver ul li { margin:6px 0; }
+    .ver ul li strong { color:var(--text); }
+    code { background:var(--chip-bg); border:1px solid var(--line); border-radius:6px; padding:1px 6px; font-size:.9em; }
+
+    footer { margin-top:24px; padding-top:18px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+    :focus-visible { outline:2px solid var(--accent); outline-offset:3px; border-radius:6px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back" href="index.html">← Trang chủ</a>
+    <p class="eyebrow">Nhật ký thay đổi</p>
+    <h1>Hướng dẫn đánh giá an toàn thông tin ứng dụng web</h1>
+    <p class="lead">Các phiên bản và thay đổi chính của tài liệu, theo trình tự thời gian.</p>
+
+    <section class="ver">
+      <span class="dot"></span>
+      <h2>12/2026 <span class="badge latest">Hiện tại</span></h2>
+      <ul>
+        <li><strong>Phần 1 — thêm mục IV:</strong> "Sự thay đổi trong cách tìm lỗ hổng: từ công cụ truyền thống đến AI" — so sánh SAST/DAST/SCA với phân tích bằng AI (bảng 5 tiêu chí), vị trí của AI trong quy trình và các giới hạn cần lưu ý.</li>
+        <li><strong>Phần 1 — White box:</strong> thêm hướng "Có hỗ trợ AI" bên cạnh thủ công và SAST.</li>
+        <li><strong>Phần 3 — phương pháp rà soát mã nguồn:</strong> bổ sung hướng AI (agentic) ánh xạ vào quy trình 4 bước (tìm điểm vào → trace → dự đoán → kiểm chứng).</li>
+        <li><strong>Phần 4 — thêm mục IV:</strong> <a href="audit-web/huongdan.html#iv-codex-security-ra-soat-ma-nguon-bang-ai">Codex Security (rà soát mã nguồn bằng AI)</a> với 13 mục con: nguyên tắc vận hành, cài đặt &amp; xác thực, chuẩn bị context (<code>SECURITY.md</code>, <code>--knowledge-base</code>), targeting, dry-run &amp; scan, đọc artifact, triage, patch, bulk scan, tích hợp CI, checklist vận hành, bảng lệnh nhanh, thuật ngữ.</li>
+        <li><strong>Đánh số lại Phần 4:</strong> Dependency-Check &amp; Trivy → mục V, testssl.sh → mục VI.</li>
+        <li><strong>Trang web:</strong> làm mới giao diện trang chủ, thêm nhật ký thay đổi, gỡ tab tài liệu PDF 2021.</li>
+      </ul>
+    </section>
+
+    <section class="ver">
+      <span class="dot"></span>
+      <h2>11/2026 <span class="badge">Viết lại toàn diện</span></h2>
+      <ul>
+        <li><strong>Bỏ công cụ cũ:</strong> Acunetix (DAST), Appcode Scan (SAST) và các ảnh chụp giao diện cũ của Burp.</li>
+        <li><strong>Thay bằng công cụ hiện đại:</strong> OWASP ZAP (DAST), Semgrep &amp; SonarQube (SAST), OWASP Dependency-Check &amp; Trivy (SCA), testssl.sh &amp; SSL Labs (TLS).</li>
+        <li><strong>Thêm nội dung kỹ thuật:</strong> kiểm thử API (REST/GraphQL), SSRF &amp; deserialization, CORS/CSP/security headers, NoSQL injection, DOM XSS, SameSite cookie, chuẩn mật khẩu theo NIST SP 800-63B, HTTP/2 &amp; HTTP/3, điểm vào JSON/GraphQL/header <code>Authorization</code>, crawl SPA, đăng nhập MFA/SSO, bước kiểm tra CI/CD (DevSecOps).</li>
+        <li><strong>Tham chiếu chuẩn mới:</strong> OWASP Top 10:2025.</li>
+        <li><strong>Chuyển quy trình xuất bản:</strong> build trang web từ Markdown (<code>build2.js</code>) thay vì xuất từ file Word.</li>
+      </ul>
+    </section>
+
+    <section class="ver">
+      <span class="dot"></span>
+      <h2>2021 <span class="badge">PDF</span></h2>
+      <ul>
+        <li>Phát hành bản PDF kèm tài liệu Word (ngày 21/07/2021). Bản PDF này đã được gỡ khỏi trang web trong bản cập nhật 12/2026.</li>
+      </ul>
+    </section>
+
+    <section class="ver">
+      <span class="dot"></span>
+      <h2>2014 <span class="badge">Bản gốc</span></h2>
+      <ul>
+        <li>Bản gốc của tài liệu, soạn ở định dạng Word; về sau được chuyển sang web và là cơ sở cho các lần viết lại.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <span><a href="index.html">← Về trang chủ</a></span>
+      <span>Cập nhật gần nhất: 12/2026</span>
+    </footer>
+  </main>
+</body>
+</html>
